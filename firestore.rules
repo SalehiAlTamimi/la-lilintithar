@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'saleh.altamimi2023@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /ads/{id} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.slot is string
+        && request.resource.data.image is string
+        && request.resource.data.image.size() > 0
+        && request.resource.data.image.size() < 700000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /adminLogs/{id} {
+      allow create: if signedIn()
+        && request.resource.data.user is string
+        && request.resource.data.action is string
+        && request.resource.data.action.size() > 0
+        && request.resource.data.action.size() < 200
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.time == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /userFavorites/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid) || isAdmin();
+      allow delete: if isOwner(uid);
+    }
+
+    match /accounts/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid);
+      allow update: if (isOwner(uid)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'banReason', 'banUntil']))
+        || isAdmin();
+      allow delete: if isOwner(uid);
+    }
+
+    match /placeWaits/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.placeName is string
+        && request.resource.data.placeName.size() > 0
+        && request.resource.data.placeName.size() < 200
+        && request.resource.data.waitLabel is string
+        && request.resource.data.waitLabel.size() > 0
+        && request.resource.data.waitLabel.size() < 40
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /registry/{uid} {
+      allow read: if signedIn();
+      allow create: if isOwner(uid) && request.resource.data.createdAt is timestamp;
+      allow delete: if isOwner(uid);
+      allow update: if false;
+    }
+
+    match /strikes/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid) || isAdmin();
+      allow delete: if isOwner(uid);
+    }
+
+    match /usernames/{name} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

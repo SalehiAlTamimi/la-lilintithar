@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "281782123888",
+    "project_id": "la-lilintithar",
+    "storage_bucket": "la-lilintithar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:281782123888:android:253e019e5cabbdebd923b5",
+        "android_client_info": {
+          "package_name": "com.example.la_lilintithar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtd3v8mOK3BlQmPXsat-xUvg9Uv_G0jzE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:281782123888:android:c9f9a688a794ea47d923b5",
+        "android_client_info": {
+          "package_name": "com.lalilintithar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtd3v8mOK3BlQmPXsat-xUvg9Uv_G0jzE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
