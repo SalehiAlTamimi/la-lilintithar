@@ -18,8 +18,10 @@ const chatEmojiIds = [
   'pout',
   'palm',
   'cat',
-  'rose',
-  'pinch',
+  'shrek',
+  'bale',
+  'monkey',
+  'glare',
 ];
 
 class StrikeRow {
