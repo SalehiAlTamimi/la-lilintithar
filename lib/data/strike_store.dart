@@ -9,11 +9,26 @@ const strikeWarning =
 const strikeWeek = Duration(days: 7);
 const _strikeWarnAt = Duration(days: 6);
 
-class StrikeRow {
-  const StrikeRow({required this.username, required this.strike});
+const chatEmojiIds = [
+  'capybara',
+  'kevin',
+  'jackson',
+  'sink',
+  'gates',
+  'pout',
+  'palm',
+  'cat',
+  'rose',
+  'pinch',
+];
 
+class StrikeRow {
+  const StrikeRow({required this.uid, required this.username, required this.strike, this.emoji = ''});
+
+  final String uid;
   final String username;
   final int strike;
+  final String emoji;
 }
 
 class StrikeStore {
@@ -58,8 +73,9 @@ class StrikeStore {
         final stored = (data['strike'] as num?)?.toInt() ?? 0;
         final strike = liveStrike(stored, at is Timestamp ? at.toDate() : null, now);
         final name = (data['username'] as String?)?.trim() ?? '';
+        final emoji = (data['emoji'] as String?) ?? '';
         if (strike <= 0 || name.isEmpty) continue;
-        rows.add(StrikeRow(username: name, strike: strike));
+        rows.add(StrikeRow(uid: doc.id, username: name, strike: strike, emoji: chatEmojiIds.contains(emoji) ? emoji : ''));
       }
       rows.sort((a, b) => b.strike.compareTo(a.strike));
       if (rows.length > 15) return rows.sublist(0, 15);
@@ -97,7 +113,7 @@ class StrikeStore {
       final next = liveStrike((data['strike'] as num?)?.toInt() ?? 0, at is Timestamp ? at.toDate() : null, DateTime.now()) + 1;
       final stamp = FieldValue.serverTimestamp();
       tx.set(accountRef, {'strike': next, 'strikeAt': stamp}, SetOptions(merge: true));
-      tx.set(strikeRef, {'username': name, 'strike': next, 'strikeAt': stamp, 'uid': user.uid});
+      tx.set(strikeRef, {'username': name, 'strike': next, 'strikeAt': stamp, 'uid': user.uid}, SetOptions(merge: true));
     });
   }
 
@@ -109,12 +125,19 @@ class StrikeStore {
         'strike': 0,
         'strikeAt': FieldValue.serverTimestamp(),
         'uid': uid,
-      });
+      }, SetOptions(merge: true));
       await FirebaseFirestore.instance.collection('accounts').doc(uid).set({
         'strike': 0,
         'strikeAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (_) {}
+  }
+
+  static Future<void> setEmoji(String emojiId) async {
+    if (!ready || !chatEmojiIds.contains(emojiId)) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    await FirebaseFirestore.instance.collection('strikes').doc(user.uid).set({'emoji': emojiId}, SetOptions(merge: true));
   }
 
   /// The warning text when this account is inside the last day of its strike. Null otherwise.

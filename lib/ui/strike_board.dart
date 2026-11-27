@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/strike_store.dart';
@@ -62,6 +63,7 @@ class _StrikeLeaderboardState extends State<StrikeLeaderboard> {
                     child: Text('لا أسماء على اللوحة بعد', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 12, shadows: _glow)),
                   );
                 }
+                final mine = FirebaseAuth.instance.currentUser?.uid ?? '';
                 return LayoutBuilder(
                   builder: (context, constraints) {
                     return FittedBox(
@@ -75,6 +77,7 @@ class _StrikeLeaderboardState extends State<StrikeLeaderboard> {
                             children: [
                               for (final row in rows)
                                 Padding(
+                                  key: ValueKey(row.uid),
                                   padding: const EdgeInsets.symmetric(vertical: 2),
                                   child: Row(
                                     children: [
@@ -86,6 +89,14 @@ class _StrikeLeaderboardState extends State<StrikeLeaderboard> {
                                           style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, shadows: _glow),
                                         ),
                                       ),
+                                      if (row.uid == mine) ...[
+                                        const SizedBox(width: 2),
+                                        _ChatButton(onPick: () => _pickEmoji(context)),
+                                      ],
+                                      if (row.emoji.isNotEmpty) ...[
+                                        const SizedBox(width: 4),
+                                        _PopEmoji(id: row.emoji),
+                                      ],
                                       const SizedBox(width: 6),
                                       StrikeMark(count: row.strike, numberColor: Colors.white),
                                     ],
@@ -103,6 +114,77 @@ class _StrikeLeaderboardState extends State<StrikeLeaderboard> {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _pickEmoji(BuildContext context) async {
+  final chosen = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+      content: SizedBox(
+        width: 280,
+        child: GridView.count(
+          crossAxisCount: 5,
+          shrinkWrap: true,
+          mainAxisSpacing: 6,
+          crossAxisSpacing: 6,
+          children: [
+            for (final id in chatEmojiIds)
+              Material(
+                color: const Color(0xFFF4F4F4),
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => Navigator.pop(context, id),
+                  child: Padding(padding: const EdgeInsets.all(4), child: Image.asset('assets/emojis/$id.png')),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (chosen == null) return;
+  await StrikeStore.setEmoji(chosen);
+}
+
+class _ChatButton extends StatelessWidget {
+  const _ChatButton({required this.onPick});
+
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 22,
+      height: 22,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+        iconSize: 16,
+        onPressed: onPick,
+        icon: const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 16),
+      ),
+    );
+  }
+}
+
+class _PopEmoji extends StatelessWidget {
+  const _PopEmoji({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(id),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      child: Image.asset('assets/emojis/$id.png', width: 22, height: 22, gaplessPlayback: true),
     );
   }
 }
