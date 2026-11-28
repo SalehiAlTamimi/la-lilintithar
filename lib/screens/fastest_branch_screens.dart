@@ -74,7 +74,7 @@ class FastestHubScreen extends StatelessWidget {
                 _ChoiceCard(
                   number: '02',
                   title: 'المقاهي',
-                  subtitle: '٩٢ اسمًا مذكورًا في أكثر من حي',
+                  subtitle: '٩٣ اسمًا مذكورًا في أكثر من حي',
                   onTap: () => Navigator.pushNamed(context, AppRoutes.fastestCafeIntro),
                 ),
                 const SizedBox(height: 8),
@@ -132,7 +132,7 @@ class FastestIntroScreen extends StatelessWidget {
                       const Text('وين تلقاه؟', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
                       Text(
-                        trucks ? '$count اسمًا، وتحت كل اسم الشارع أو الحديقة المذكورة.' : cafes ? '٩٢ اسمًا ذُكر في أكثر من حي داخل التطبيق.' : '١٢٥ اسمًا ذُكر في أكثر من حي داخل التطبيق.',
+                        trucks ? '$count اسمًا، وتحت كل اسم الشارع أو الحديقة المذكورة.' : cafes ? '٩٣ اسمًا ذُكر في أكثر من حي داخل التطبيق.' : '١٢٩ اسمًا ذُكر في أكثر من حي داخل التطبيق.',
                         textAlign: TextAlign.right,
                         style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
                       ),

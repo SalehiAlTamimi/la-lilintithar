@@ -52,7 +52,7 @@ class MalqaCafesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CafePage(
       neighborhood: 'الملقا',
-      countLine: '15 مقهى • مراجعة المصادر: 15 نوفمبر 2026',
+      countLine: '39 مقهى • مراجعة المصادر: 28 نوفمبر 2026',
       restaurantRoute: AppRoutes.waitingMalqa,
       truckRoute: AppRoutes.waitingMalqaTrucks,
       entries: [
@@ -80,6 +80,30 @@ class MalqaCafesScreen extends StatelessWidget {
         _cafe('كوفيكا'),
         _cafe('محمصة لومن'),
         _cafe('وكامي'),
+        _cafe('نمق', lines: ['طريق أنس بن مالك']),
+        _cafe('هانوفرين', lines: ['طريق أنس بن مالك']),
+        _cafe('كيو لاونج', lines: ['طريق أنس بن مالك']),
+        _cafe('عنوان القهوة', lines: ['طريق أنس بن مالك']),
+        _cafe('كيان', lines: ['طريق أنس بن مالك']),
+        _cafe('دوكة', lines: ['طريق أنس بن مالك']),
+        _cafe('دانكن', lines: ['طريق أنس بن مالك']),
+        _cafe('بيرو', lines: ['طريق أنس بن مالك']),
+        _cafe('ناد', lines: ['طريق الأمير محمد بن سعد بن عبدالعزيز']),
+        _cafe('دوز', lines: ['طريق أنس بن مالك']),
+        _cafe('القهوة المقطرة', lines: ['طريق الملك سلمان']),
+        _cafe('8oz', lines: ['طريق أنس بن مالك']),
+        _cafe('شوقر هايف', lines: ['طريق أنس بن مالك']),
+        _cafe('لوكيشن', lines: ['طريق أنس بن مالك']),
+        _cafe('لوست', lines: ['طريق أنس بن مالك']),
+        _cafe('حبرو', lines: ['طريق أنس بن مالك']),
+        _cafe('ديفرنت', lines: ['طريق أنس بن مالك']),
+        _cafe('اميليا', lines: ['طريق أنس بن مالك']),
+        _cafe('كامبانيا دي كافيه', lines: ['طريق الملك سلمان']),
+        _cafe('روستاريتا', lines: ['طريق أنس بن مالك']),
+        _cafe('زنك', lines: ['طريق الأمير محمد بن سعد بن عبدالعزيز']),
+        _cafe('روزا مغربي', lines: ['طريق الأمير محمد بن سعد بن عبدالعزيز']),
+        _cafe('ثري كوفي', lines: ['طريق الملك سلمان']),
+        _cafe('20g', lines: ['طريق الإمام سعود بن فيصل']),
       ],
     );
   }
@@ -92,7 +116,7 @@ class NarjisCafesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CafePage(
       neighborhood: 'النرجس',
-      countLine: '20 مقهى • مراجعة المصادر: 15 نوفمبر 2026',
+      countLine: '30 مقهى • مراجعة المصادر: 28 نوفمبر 2026',
       restaurantRoute: AppRoutes.waitingNarjis,
       truckRoute: AppRoutes.waitingNarjisTrucks,
       entries: [
@@ -112,6 +136,16 @@ class NarjisCafesScreen extends StatelessWidget {
         _cafe('كافيه ذا لاست كب'),
         _cafe('كافيه نمير'),
         _cafe('تشمني كافيه'),
+        _cafe('قهوة بوح', lines: ['طريق عثمان بن عفان']),
+        _cafe('بائع الشاي', lines: ['طريق عثمان بن عفان']),
+        _cafe('الكنغر الذهبي', lines: ['طريق أبي بكر الصديق']),
+        _cafe('بلاك جيد', lines: ['طريق أنس بن مالك']),
+        _cafe('كريت', lines: ['طريق عثمان بن عفان']),
+        _cafe('جغمه', lines: ['طريق أبي بكر الصديق']),
+        _cafe('كويارد'),
+        _cafe('وثبة', lines: ['شارع أنس بن مالك']),
+        _cafe('سلال القهوة', lines: ['طريق أنس بن مالك']),
+        _cafe('ديميتاس', lines: ['طريق أنس بن مالك']),
       ],
     );
   }
@@ -165,7 +199,7 @@ class HittinCafesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CafePage(
       neighborhood: 'حطين',
-      countLine: '13 مقهى • مراجعة المصادر: 15 نوفمبر 2026',
+      countLine: '28 مقهى • مراجعة المصادر: 28 نوفمبر 2026',
       restaurantRoute: AppRoutes.waitingHittin,
       truckRoute: AppRoutes.waitingHittinTrucks,
       entries: [
@@ -192,6 +226,21 @@ class HittinCafesScreen extends StatelessWidget {
         _cafe('ديار بيكري'),
         _cafe('قهوة قمرية'),
         _cafe('كوين آن'),
+        _cafe('بيت التحميص', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('لين وليان', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('الجياد', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('بساط', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('المسافر', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('ون كيه', lines: ['شارع اللؤلؤة']),
+        _cafe('كوفي بلانيت', lines: ['شارع اللؤلؤة']),
+        _cafe('د. كيف', lines: ['طريق الأمير تركي الأول، حطين بلازا']),
+        _cafe('جذور البن', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('لاكور', lines: ['طريق الأمير تركي الأول']),
+        _cafe('شغف', lines: ['شارع المحلة']),
+        _cafe('كوتزل', lines: ['شارع الأمير فيصل بن عبدالله']),
+        _cafe('لي دور', lines: ['طريق الأمير تركي الأول']),
+        _cafe('بيك كافيه', lines: ['طريق الأمير محمد بن سلمان']),
+        _cafe('كويارد', lines: ['شارع الأمير فيصل بن عبدالله، مجمع صدق']),
       ],
     );
   }

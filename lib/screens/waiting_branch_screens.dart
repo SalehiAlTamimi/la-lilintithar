@@ -660,7 +660,7 @@ class YasminCafesScreen extends StatelessWidget {
     return _NeighborhoodList(
       neighborhood: 'الياسمين',
       sectionTitle: 'المقاهي',
-      countLine: '13 مقهى • مراجعة المصادر: 15 نوفمبر 2026',
+      countLine: '19 مقهى • مراجعة المصادر: 28 نوفمبر 2026',
       disclaimer: 'عناوين منشورة؛ ليست تأكيدًا للتشغيل الحالي.',
       onRestaurants: () => Navigator.pushReplacementNamed(context, AppRoutes.waitingYasmin),
       onTrucks: () => Navigator.pushReplacementNamed(context, AppRoutes.waitingYasminTrucks),
@@ -698,6 +698,12 @@ class YasminCafesScreen extends StatelessWidget {
         _Entry(title: 'ثريز', outlineStar: true),
         _Entry(title: 'عبّيه', outlineStar: true),
         _Entry(title: 'إيسلو', outlineStar: true),
+        _Entry(title: 'اكسيز', outlineStar: true, lines: [_Line('شارع القادسية')]),
+        _Entry(title: 'أودوري', outlineStar: true, lines: [_Line('شارع القادسية')]),
+        _Entry(title: 'أكسيس', outlineStar: true, lines: [_Line('شارع القادسية')]),
+        _Entry(title: 'كناكة', outlineStar: true, lines: [_Line('طريق الملك عبدالعزيز الفرعي')]),
+        _Entry(title: 'موش', outlineStar: true, lines: [_Line('طريق الثمامة')]),
+        _Entry(title: 'بيسمنترز', outlineStar: true),
       ],
     );
   }
