@@ -91,8 +91,8 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'البيك',
-    blurb: 'مذكور في 12 أحياء',
-    detail: 'مذكور في 12 أحياء داخل التطبيق',
+    blurb: 'مذكور في 14 أحياء',
+    detail: 'مذكور في 14 أحياء داخل التطبيق',
     areas: [
       FastestArea('اشبيلية', 'شرق الرياض'),
       FastestArea('الأندلس', 'شرق الرياض'),
@@ -104,6 +104,8 @@ const fastestRestaurants = <FastestEntry>[
       FastestArea('الفيحاء', 'شرق الرياض'),
       FastestArea('المربع', 'وسط الرياض'),
       FastestArea('النسيم الغربي', 'شرق الرياض'),
+      FastestArea('النرجس', 'شمال الرياض'),
+      FastestArea('الملقا', 'شمال الرياض', note: 'طريق أنس بن مالك، إي دبليو بلازا'),
       FastestArea('اليرموك', 'شرق الرياض'),
       FastestArea('ظهرة لبن', 'غرب الرياض'),
     ],
@@ -430,14 +432,15 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'بيتزا هت',
-    blurb: 'مذكور في 5 أحياء',
-    detail: 'مذكور في 5 أحياء داخل التطبيق',
+    blurb: 'مذكور في 6 أحياء',
+    detail: 'مذكور في 6 أحياء داخل التطبيق',
     areas: [
       FastestArea('الجنادرية', 'شرق الرياض'),
       FastestArea('القادسية', 'شرق الرياض'),
       FastestArea('المرسلات', 'شمال الرياض'),
       FastestArea('المونسية', 'شرق الرياض'),
       FastestArea('النسيم الغربي', 'شرق الرياض'),
+      FastestArea('النرجس', 'شمال الرياض'),
     ],
   ),
   FastestEntry(
@@ -816,8 +819,8 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'شاورمر',
-    blurb: 'مذكور في 28 أحياء',
-    detail: 'مذكور في 28 أحياء داخل التطبيق',
+    blurb: 'مذكور في 29 أحياء',
+    detail: 'مذكور في 29 أحياء داخل التطبيق',
     areas: [
       FastestArea('اشبيلية', 'شرق الرياض'),
       FastestArea('الأندلس', 'شرق الرياض'),
@@ -845,6 +848,7 @@ const fastestRestaurants = <FastestEntry>[
       FastestArea('بدر', 'جنوب الرياض'),
       FastestArea('شبرا', 'غرب الرياض'),
       FastestArea('طويق', 'غرب الرياض'),
+      FastestArea('حطين', 'شمال الرياض', note: 'طريق الأمير تركي الأول'),
       FastestArea('قرطبة', 'شرق الرياض'),
       FastestArea('نمار', 'غرب الرياض'),
     ],
@@ -1109,8 +1113,8 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'كودو',
-    blurb: 'مذكور في 33 أحياء',
-    detail: 'مذكور في 33 أحياء داخل التطبيق',
+    blurb: 'مذكور في 34 أحياء',
+    detail: 'مذكور في 34 أحياء داخل التطبيق',
     areas: [
       FastestArea('تطابق الاسم في القوائم لا يؤكد أنه نفس المشغّل.', ''),
       FastestArea('اشبيلية', 'شرق الرياض'),
@@ -1142,6 +1146,7 @@ const fastestRestaurants = <FastestEntry>[
       FastestArea('الندى', 'شمال الرياض'),
       FastestArea('النسيم الغربي', 'شرق الرياض'),
       FastestArea('النفل', 'شمال الرياض'),
+      FastestArea('النرجس', 'شمال الرياض', note: 'طريق أنس بن مالك'),
       FastestArea('الواحة', 'شمال الرياض'),
       FastestArea('اليرموك', 'شرق الرياض'),
       FastestArea('أم الحمام الغربي', 'غرب الرياض'),
@@ -1186,8 +1191,8 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'ماكدونالدز',
-    blurb: 'مذكور في 20 أحياء',
-    detail: 'مذكور في 20 أحياء داخل التطبيق',
+    blurb: 'مذكور في 21 أحياء',
+    detail: 'مذكور في 21 أحياء داخل التطبيق',
     areas: [
       FastestArea('الأندلس', 'شرق الرياض'),
       FastestArea('البديعة', 'غرب الرياض'),
@@ -1204,6 +1209,7 @@ const fastestRestaurants = <FastestEntry>[
       FastestArea('المنار', 'شرق الرياض'),
       FastestArea('المونسية', 'شرق الرياض'),
       FastestArea('النسيم الشرقي', 'شرق الرياض'),
+      FastestArea('النرجس', 'شمال الرياض'),
       FastestArea('النهضة', 'شرق الرياض'),
       FastestArea('أم الحمام الشرقي', 'غرب الرياض'),
       FastestArea('بدر', 'جنوب الرياض'),
@@ -1319,8 +1325,8 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'هارديز',
-    blurb: 'مذكور في 8 أحياء',
-    detail: 'مذكور في 8 أحياء داخل التطبيق',
+    blurb: 'مذكور في 9 أحياء',
+    detail: 'مذكور في 9 أحياء داخل التطبيق',
     areas: [
       FastestArea('اشبيلية', 'شرق الرياض'),
       FastestArea('الجنادرية', 'شرق الرياض'),
@@ -1330,6 +1336,7 @@ const fastestRestaurants = <FastestEntry>[
       FastestArea('المروة', 'جنوب الرياض'),
       FastestArea('المهدية', 'غرب الرياض'),
       FastestArea('المونسية', 'شرق الرياض'),
+      FastestArea('النرجس', 'شمال الرياض'),
     ],
   ),
   FastestEntry(
@@ -1344,8 +1351,8 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'هرفي',
-    blurb: 'مذكور في 22 أحياء',
-    detail: 'مذكور في 22 أحياء داخل التطبيق',
+    blurb: 'مذكور في 23 أحياء',
+    detail: 'مذكور في 23 أحياء داخل التطبيق',
     areas: [
       FastestArea('الحزم', 'غرب الرياض'),
       FastestArea('الرمال', 'شرق الرياض'),
@@ -1360,6 +1367,7 @@ const fastestRestaurants = <FastestEntry>[
       FastestArea('المرسلات', 'شمال الرياض'),
       FastestArea('المغرزات', 'شمال الرياض'),
       FastestArea('المونسية', 'شرق الرياض'),
+      FastestArea('النرجس', 'شمال الرياض'),
       FastestArea('النزهة', 'شمال الرياض'),
       FastestArea('النسيم الغربي', 'شرق الرياض'),
       FastestArea('النموذجية', 'وسط الرياض'),
@@ -1382,11 +1390,49 @@ const fastestRestaurants = <FastestEntry>[
   ),
   FastestEntry(
     name: 'ونديز',
+    blurb: 'مذكور في 3 أحياء',
+    detail: 'مذكور في 3 أحياء داخل التطبيق',
+    areas: [
+      FastestArea('الحزم', 'غرب الرياض'),
+      FastestArea('النرجس', 'شمال الرياض'),
+      FastestArea('اليرموك', 'شرق الرياض'),
+    ],
+  ),
+  FastestEntry(
+    name: 'عنبة',
+    blurb: 'مذكور في 3 أحياء',
+    detail: 'مذكور في 3 أحياء داخل التطبيق',
+    areas: [
+      FastestArea('النرجس', 'شمال الرياض', note: 'طريق أبي بكر الصديق'),
+      FastestArea('النزهة', 'شمال الرياض'),
+      FastestArea('الملقا', 'شمال الرياض', note: 'طريق أنس بن مالك'),
+    ],
+  ),
+  FastestEntry(
+    name: 'فاير جريل',
     blurb: 'مذكور في حيّين',
     detail: 'مذكور في 2 أحياء داخل التطبيق',
     areas: [
-      FastestArea('الحزم', 'غرب الرياض'),
-      FastestArea('اليرموك', 'شرق الرياض'),
+      FastestArea('النرجس', 'شمال الرياض', note: 'طريق أنس بن مالك'),
+      FastestArea('الياسمين', 'شمال الرياض', note: 'طريق أنس بن مالك'),
+    ],
+  ),
+  FastestEntry(
+    name: 'كاتم',
+    blurb: 'مذكور في حيّين',
+    detail: 'مذكور في 2 أحياء داخل التطبيق',
+    areas: [
+      FastestArea('النرجس', 'شمال الرياض', note: 'طريق أبي بكر الصديق'),
+      FastestArea('الياسمين', 'شمال الرياض', note: 'شارع أنس بن مالك'),
+    ],
+  ),
+  FastestEntry(
+    name: 'الليوان',
+    blurb: 'مذكور في حيّين',
+    detail: 'مذكور في 2 أحياء داخل التطبيق',
+    areas: [
+      FastestArea('الملك عبدالله', 'شمال الرياض'),
+      FastestArea('النرجس', 'شمال الرياض', note: 'طريق أبي بكر الصديق'),
     ],
   ),
   FastestEntry(

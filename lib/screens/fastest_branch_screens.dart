@@ -67,7 +67,7 @@ class FastestHubScreen extends StatelessWidget {
                 _ChoiceCard(
                   number: '01',
                   title: 'المطاعم',
-                  subtitle: '١٢٥ اسمًا مذكورًا في أكثر من حي',
+                  subtitle: '١٢٩ اسمًا مذكورًا في أكثر من حي',
                   onTap: () => Navigator.pushNamed(context, AppRoutes.fastestRestaurantIntro),
                 ),
                 const SizedBox(height: 8),
