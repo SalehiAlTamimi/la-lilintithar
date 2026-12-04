@@ -102,6 +102,8 @@ class _FoodTruckPage extends StatelessWidget {
                   child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const HomeReturnChip(),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,

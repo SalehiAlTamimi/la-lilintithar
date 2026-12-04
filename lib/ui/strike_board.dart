@@ -45,13 +45,23 @@ class _StrikeLeaderboardState extends State<StrikeLeaderboard> {
       decoration: BoxDecoration(color: const Color(0xFF070707), borderRadius: BorderRadius.circular(18)),
       child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Text('عدد المستخدمين', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, shadows: _glow)),
-          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-            child: Text('$_count', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, shadows: _glow)),
+            padding: const EdgeInsets.fromLTRB(8, 6, 6, 2),
+            child: SizedBox(
+              width: double.infinity,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Column(
+                    children: [
+                      const Text('عدد المستخدمين', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, shadows: _glow)),
+                      Text('$_count', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, shadows: _glow)),
+                    ],
+                  ),
+                  const Positioned(top: 0, right: 0, bottom: 0, child: _BoredMark()),
+                ],
+              ),
+            ),
           ),
           Expanded(
             child: StreamBuilder<List<StrikeRow>>(
@@ -148,6 +158,64 @@ Future<void> _pickEmoji(BuildContext context) async {
   );
   if (chosen == null) return;
   await StrikeStore.setEmoji(chosen);
+}
+
+/// Gray empty app tile with طفشان؟ running down its left side, same turn as the bank hub.
+class _BoredMark extends StatelessWidget {
+  const _BoredMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: const [
+        _EmptyAppIcon(),
+        SizedBox(width: 1),
+        _VerticalBored(),
+      ],
+    );
+  }
+}
+
+class _EmptyAppIcon extends StatelessWidget {
+  const _EmptyAppIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = constraints.maxHeight;
+        return SizedBox(
+          width: side,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xFFC8C8C8),
+              borderRadius: BorderRadius.circular(side * 0.22),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _VerticalBored extends StatelessWidget {
+  const _VerticalBored();
+
+  @override
+  Widget build(BuildContext context) {
+    return const RotatedBox(
+      quarterTurns: 3,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          'طفشان؟',
+          style: TextStyle(color: Color(0xFFFF2A2A), fontSize: 16, fontWeight: FontWeight.w800, height: 1),
+        ),
+      ),
+    );
+  }
 }
 
 class _ChatButton extends StatelessWidget {

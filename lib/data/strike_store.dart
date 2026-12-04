@@ -33,6 +33,13 @@ class StrikeRow {
   final String emoji;
 }
 
+class OwnStrike {
+  const OwnStrike({this.count = 0, this.at});
+
+  final int count;
+  final DateTime? at;
+}
+
 class StrikeStore {
   static bool get ready => Firebase.apps.isNotEmpty;
 
@@ -87,12 +94,27 @@ class StrikeStore {
 
   static Stream<int> watchUser(String uid) {
     if (!ready || uid.isEmpty) return Stream.value(0);
-    return FirebaseFirestore.instance.collection('strikes').doc(uid).snapshots().map((snap) {
+    return FirebaseFirestore.instance.collection('strikes').doc(uid).snapshots().map((snap) => _liveCount(snap.data()));
+  }
+
+  /// The signed-in user's live strike, the same number the leaderboard shows.
+  static Stream<OwnStrike> watchOwn() {
+    if (!ready) return Stream.value(const OwnStrike());
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return Stream.value(const OwnStrike());
+    return FirebaseFirestore.instance.collection('strikes').doc(user.uid).snapshots().map((snap) {
       final data = snap.data();
-      if (data == null) return 0;
-      final at = data['strikeAt'];
-      return liveStrike((data['strike'] as num?)?.toInt() ?? 0, at is Timestamp ? at.toDate() : null, DateTime.now());
+      final count = _liveCount(data);
+      final at = data?['strikeAt'];
+      final when = at is Timestamp ? at.toDate() : null;
+      return OwnStrike(count: count, at: count == 0 ? null : when);
     });
+  }
+
+  static int _liveCount(Map<String, dynamic>? data) {
+    if (data == null) return 0;
+    final at = data['strikeAt'];
+    return liveStrike((data['strike'] as num?)?.toInt() ?? 0, at is Timestamp ? at.toDate() : null, DateTime.now());
   }
 
   /// Called after a wait update is saved. One accepted update adds one strike.

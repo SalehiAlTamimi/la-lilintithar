@@ -176,16 +176,32 @@ class FastestIntroScreen extends StatelessWidget {
   }
 }
 
-class FastestSearchScreen extends StatelessWidget {
+class FastestSearchScreen extends StatefulWidget {
   const FastestSearchScreen({super.key, required this.kind});
 
   final String kind;
 
   @override
+  State<FastestSearchScreen> createState() => _FastestSearchScreenState();
+}
+
+class _FastestSearchScreenState extends State<FastestSearchScreen> {
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final kind = widget.kind;
     final cafes = kind == 'cafes';
     final trucks = kind == 'trucks';
-    final entries = trucks ? fastestTrucks : cafes ? fastestCafes : fastestRestaurants;
+    final source = trucks ? fastestTrucks : cafes ? fastestCafes : fastestRestaurants;
+    final entries = [...source]..sort((a, b) => compareArabicNames(a.name, b.name));
+    final shown = entries.where((entry) => nameMatchesQuery(entry.name, _query.text)).toList();
     return Scaffold(
       backgroundColor: _cream,
       body: SafeArea(
@@ -206,34 +222,59 @@ class FastestSearchScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   child: Text('بحسب ورود الاسم في القوائم', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: Color(0xFF6E7A7C))),
                 ),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    itemCount: entries.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final entry = entries[index];
-                      return Material(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.fastestName(kind, entry.name)),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(entry.name, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
-                                const SizedBox(height: 2),
-                                Text(entry.blurb, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: Color(0xFF6E7A7C))),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: TextField(
+                    controller: _query,
+                    onChanged: (_) => setState(() {}),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _ink),
+                    decoration: InputDecoration(
+                      hintText: 'ابحث بالاسم',
+                      hintStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF6E7A7C)),
+                      filled: true,
+                      fillColor: Colors.white,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _ink, width: 1.2)),
+                    ),
                   ),
+                ),
+                Expanded(
+                  child: shown.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 28, 16, 0),
+                          child: Text('لا يوجد اسم يبدأ بهذا', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Color(0xFF6E7A7C))),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          itemCount: shown.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final entry = shown[index];
+                            return Material(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => Navigator.pushNamed(context, AppRoutes.fastestName(kind, entry.name)),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(entry.name, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _ink)),
+                                      const SizedBox(height: 2),
+                                      Text(entry.blurb, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: Color(0xFF6E7A7C))),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -423,4 +464,53 @@ class _DarkButton extends StatelessWidget {
       ),
     );
   }
+}
+
+const _arabicLetters = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+
+String _foldArabic(String value) {
+  final buffer = StringBuffer();
+  for (final rune in value.trim().runes) {
+    if (rune >= 0x064B && rune <= 0x0652) continue;
+    if (rune == 0x0670) continue;
+    final ch = String.fromCharCode(rune);
+    buffer.write(switch (ch) {
+      'أ' || 'إ' || 'آ' || 'ٱ' => 'ا',
+      'ة' => 'ه',
+      'ى' || 'ئ' => 'ي',
+      'ؤ' => 'و',
+      _ => ch,
+    });
+  }
+  return buffer.toString();
+}
+
+String _withoutArticle(String folded) {
+  if (folded.startsWith('ال') && folded.length > 2) return folded.substring(2);
+  return folded;
+}
+
+int _letterRank(String ch) {
+  final index = _arabicLetters.indexOf(ch);
+  if (index >= 0) return index;
+  return 100 + ch.codeUnitAt(0);
+}
+
+int compareArabicNames(String a, String b) {
+  final left = _withoutArticle(_foldArabic(a));
+  final right = _withoutArticle(_foldArabic(b));
+  final length = left.length < right.length ? left.length : right.length;
+  for (var i = 0; i < length; i++) {
+    final diff = _letterRank(left[i]) - _letterRank(right[i]);
+    if (diff != 0) return diff;
+  }
+  return left.length.compareTo(right.length);
+}
+
+bool nameMatchesQuery(String name, String query) {
+  final foldedQuery = _foldArabic(query);
+  if (foldedQuery.isEmpty) return true;
+  final foldedName = _foldArabic(name);
+  if (foldedName.startsWith(foldedQuery)) return true;
+  return _withoutArticle(foldedName).startsWith(foldedQuery);
 }

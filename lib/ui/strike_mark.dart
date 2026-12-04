@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'glitch_text.dart';
+
 class StrikeMark extends StatelessWidget {
   const StrikeMark({super.key, required this.count, this.numberColor});
 
@@ -14,8 +16,9 @@ class StrikeMark extends StatelessWidget {
       children: [
         _Fire(color: look.color, lit: look.lit),
         const SizedBox(width: 2),
-        Text(
+        GlitchText(
           '$count',
+          strong: true,
           style: TextStyle(
             color: numberColor ?? look.color,
             fontSize: 13,

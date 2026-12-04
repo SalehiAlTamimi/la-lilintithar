@@ -1,11 +1,10 @@
-import 'dart:async';
-
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/ad_store.dart';
 import '../data/admin_log.dart';
 import '../data/auth_service.dart';
+import '../data/favorite_store.dart';
 import '../data/trend_board.dart';
 import '../data/wallpaper_store.dart';
 import '../routes.dart';
@@ -19,9 +18,8 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: SafeArea(
-        child: Center(child: _HomeFrame()),
-      ),
+      backgroundColor: Colors.white,
+      body: _HomeFrame(),
     );
   }
 }
@@ -85,266 +83,258 @@ class _HomeFrameState extends State<_HomeFrame> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 402,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (WallpaperStore.instance.bytes != null)
-            Positioned.fill(
-              child: Image.memory(WallpaperStore.instance.bytes!, fit: BoxFit.cover, gaplessPlayback: true),
-            ),
-          if (WallpaperStore.instance.bytes != null) const Positioned.fill(child: ColoredBox(color: Color(0x66FFFFFF))),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                const Text(
-                  'مرحبا بك',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'وش تبي تشوف اليوم؟',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: 12),
-                _HomeBar(
-                  label: 'جديد الرياض',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.newRiyadh),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'جديد المطاعم والمقاهي وجديد منتجات المتاجر',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, height: 1.3),
-                ),
-                const SizedBox(height: 10),
-                _HomeBar(
-                  label: 'تحديثات الانتظار',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.waitingUpdates),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'مطاعم , مقاهي , بنوك , حلاق , غسيل سيارات وغيرها',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, height: 1.3),
-                ),
-                const SizedBox(height: 8),
-                const Expanded(child: StrikeLeaderboard()),
-                if (AdStore.isAdmin)
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.adminLogs),
-                    child: const Text('سجل الإدارة', style: TextStyle(color: Colors.black, fontSize: 14)),
-                  ),
-                TextButton(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.account),
-                  child: const Text('الحساب', style: TextStyle(color: Colors.black, fontSize: 16)),
-                ),
-                TextButton(
-                  onPressed: _wallpaperAction,
-                  child: const Text('الخلفية', style: TextStyle(color: Colors.black, fontSize: 16)),
-                ),
-                InkWell(
-                  onTap: () => Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false),
-                  child: const Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('رجوع', style: TextStyle(fontSize: 16)),
-                        SizedBox(width: 8),
-                        _BackMark(),
-                      ],
+    final bytes = WallpaperStore.instance.bytes;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (bytes != null)
+          Positioned.fill(
+            child: Image.memory(bytes, fit: BoxFit.cover, alignment: Alignment.center, gaplessPlayback: true),
+          ),
+        SafeArea(
+          child: Center(
+            child: SizedBox(
+              width: 402,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    const Text(
+                      'مرحبا بك',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
                     ),
-                  ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'وش تبي تشوف اليوم؟',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 12),
+                    _HomeBar(
+                      label: 'جديد الرياض',
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.newRiyadh),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'جديد المطاعم والمقاهي وجديد منتجات المتاجر',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11, height: 1.3),
+                    ),
+                    const SizedBox(height: 10),
+                    _HomeBar(
+                      label: 'تحديثات الانتظار',
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.waitingUpdates),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'مطاعم , مقاهي , بنوك , حلاق , غسيل سيارات وغيرها',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11, height: 1.3),
+                    ),
+                    const SizedBox(height: 8),
+                    const Expanded(child: StrikeLeaderboard()),
+                    if (AdStore.isAdmin)
+                      TextButton(
+                        onPressed: () => Navigator.pushNamed(context, AppRoutes.adminLogs),
+                        child: const Text('سجل الإدارة', style: TextStyle(color: Colors.black, fontSize: 14)),
+                      ),
+                    TextButton(
+                      onPressed: () => Navigator.pushNamed(context, AppRoutes.account),
+                      child: const Text('الحساب', style: TextStyle(color: Colors.black, fontSize: 16)),
+                    ),
+                    TextButton(
+                      onPressed: _wallpaperAction,
+                      child: const Text('الخلفية', style: TextStyle(color: Colors.black, fontSize: 16)),
+                    ),
+                    InkWell(
+                      onTap: () => Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false),
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('رجوع', style: TextStyle(fontSize: 16)),
+                            SizedBox(width: 8),
+                            _BackMark(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
-                const SizedBox(height: 8),
-              ],
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// iPhone 16 & 17 Pro - 3. After 400ms the prototype navigates to frame 502.
-class NewRiyadhScreen extends StatefulWidget {
+/// جديد الرياض. The three words slide in from the right, one after another.
+class NewRiyadhScreen extends StatelessWidget {
   const NewRiyadhScreen({super.key});
 
   @override
-  State<NewRiyadhScreen> createState() => _NewRiyadhScreenState();
+  Widget build(BuildContext context) => const NewRiyadhCategoriesScreen();
 }
 
-class _NewRiyadhScreenState extends State<NewRiyadhScreen> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer(const Duration(milliseconds: 400), () {
-      if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.newRiyadhOpened);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const _RiyadhFrame(showCafes: false, restaurantArrows: 1);
-  }
-}
-
-/// iPhone 16 & 17 Pro - 502. After 400ms the prototype navigates to frame 503.
-class NewRiyadhOpenedScreen extends StatefulWidget {
+class NewRiyadhOpenedScreen extends StatelessWidget {
   const NewRiyadhOpenedScreen({super.key});
 
   @override
-  State<NewRiyadhOpenedScreen> createState() => _NewRiyadhOpenedScreenState();
+  Widget build(BuildContext context) => const NewRiyadhCategoriesScreen();
 }
 
-class _NewRiyadhOpenedScreenState extends State<NewRiyadhOpenedScreen> {
-  Timer? _timer;
+/// iPhone 16 & 17 Pro - 503. مطاعم navigates to frame 36.
+class NewRiyadhCategoriesScreen extends StatefulWidget {
+  const NewRiyadhCategoriesScreen({super.key});
+
+  @override
+  State<NewRiyadhCategoriesScreen> createState() => _NewRiyadhCategoriesScreenState();
+}
+
+class _NewRiyadhCategoriesScreenState extends State<NewRiyadhCategoriesScreen> with TickerProviderStateMixin {
+  static const _slide = Duration(milliseconds: 480);
+
+  late final List<AnimationController> _motions;
+  var _shown = 0;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 400), () {
+    _motions = List.generate(3, (_) => AnimationController(vsync: this, duration: _slide));
+    _play();
+  }
+
+  Future<void> _play() async {
+    for (var step = 0; step < _motions.length; step++) {
       if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.newRiyadhCategories);
-    });
+      setState(() => _shown = step + 1);
+      await _motions[step].forward();
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    for (final motion in _motions) {
+      motion.dispose();
+    }
     super.dispose();
   }
-
-  @override
-  Widget build(BuildContext context) {
-    return const _RiyadhFrame(showCafes: true, restaurantArrows: 2);
-  }
-}
-
-/// iPhone 16 & 17 Pro - 503. مطاعم navigates to frame 36.
-class NewRiyadhCategoriesScreen extends StatelessWidget {
-  const NewRiyadhCategoriesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: SizedBox(
-            width: 402,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: Column(
-                children: [
-                  const Text(
-                    'جديد الرياض',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _HeaderBack(
-                      key: const Key('riyadh-categories-back'),
-                      onTap: () => popToHome(context),
+          child: ClipRect(
+            child: SizedBox(
+              width: 402,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                child: Column(
+                  children: [
+                    const Text(
+                      'جديد الرياض',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Pill(
-                          label: 'عروض محدودة اليوم',
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.limitedOffer),
-                        ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _HeaderBack(
+                        key: const Key('riyadh-categories-back'),
+                        onTap: () => popToHome(context),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _Pill(
-                          label: 'جديد المنتجات الغذائية',
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.exampleProduct),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Pill(
+                            label: 'عروض محدودة اليوم',
+                            onTap: () => Navigator.pushNamed(context, AppRoutes.limitedOffer),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Pill(
-                          label: 'افتتاح جديد',
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.newOpening),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _Pill(
+                            label: 'جديد المنتجات الغذائية',
+                            onTap: () => Navigator.pushNamed(context, AppRoutes.exampleProduct),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _Pill(
-                          label: 'براند',
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.newBrand),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Pill(
+                            label: 'افتتاح جديد',
+                            onTap: () => Navigator.pushNamed(context, AppRoutes.newOpening),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Pill(
-                          label: 'الخصومات',
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.discountOffers),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _Pill(
+                            label: 'براند',
+                            onTap: () => Navigator.pushNamed(context, AppRoutes.newBrand),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _Pill(
-                          label: 'جديد العطورات',
-                          color: const Color(0xFFF5A31A),
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.examplePerfume),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Pill(
+                            label: 'الخصومات',
+                            onTap: () => Navigator.pushNamed(context, AppRoutes.discountOffers),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _Pill(
-                    label: 'ترند المستخدمين هذا الأسبوع',
-                    compact: true,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.weeklyTrend),
-                  ),
-                  const Spacer(),
-                  _ArrowLabel(
-                    label: 'مطاعم',
-                    arrows: 1,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.exampleRestaurant),
-                  ),
-                  const SizedBox(height: 36),
-                  _ArrowLabel(
-                    label: 'مقاهي',
-                    arrows: 1,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.exampleCafe),
-                  ),
-                  const SizedBox(height: 36),
-                  _ArrowLabel(
-                    label: 'فود تركس',
-                    arrows: 1,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.goodTurkAlManal),
-                  ),
-                  const SizedBox(height: 36),
-                ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _Pill(
+                            label: 'جديد العطورات',
+                            color: const Color(0xFFF5A31A),
+                            onTap: () => Navigator.pushNamed(context, AppRoutes.examplePerfume),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _Pill(
+                      label: 'ترند المستخدمين هذا الأسبوع',
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.weeklyTrend),
+                    ),
+                    const Spacer(),
+                    _IncomingWord(
+                      label: 'مطاعم',
+                      visible: _shown >= 1,
+                      motion: _motions[0],
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.exampleRestaurant),
+                    ),
+                    const SizedBox(height: 36),
+                    _IncomingWord(
+                      label: 'مقاهي',
+                      visible: _shown >= 2,
+                      motion: _motions[1],
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.exampleCafe),
+                    ),
+                    const SizedBox(height: 36),
+                    _IncomingWord(
+                      label: 'فود تركس',
+                      visible: _shown >= 3,
+                      motion: _motions[2],
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.goodTurkAlManal),
+                    ),
+                    const SizedBox(height: 36),
+                  ],
+                ),
               ),
             ),
           ),
@@ -587,11 +577,11 @@ class _WeeklyTrendScreenState extends State<WeeklyTrendScreen> {
                     _CrownedName(_top.first),
                     if (_top.length > 1) ...[
                       const SizedBox(height: 28),
-                      Text(_top[1], textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+                      _TrendName(_top[1], size: 28, weight: FontWeight.w700),
                     ],
                     if (_top.length > 2) ...[
                       const SizedBox(height: 18),
-                      Text(_top[2], textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                      _TrendName(_top[2], size: 22, weight: FontWeight.w600),
                     ],
                   ],
                   const Spacer(),
@@ -601,6 +591,40 @@ class _WeeklyTrendScreenState extends State<WeeklyTrendScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TrendName extends StatelessWidget {
+  const _TrendName(this.raw, {required this.size, required this.weight});
+
+  final String raw;
+  final double size;
+  final FontWeight weight;
+
+  @override
+  Widget build(BuildContext context) {
+    final place = FavoritePlace.decode(raw);
+    final title = place.placeName.trim().isEmpty ? raw : place.placeName.trim();
+    final where = [place.category, place.district, place.neighborhood].where((part) => part.trim().isNotEmpty).join(' · ');
+    return Column(
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(title) ? TextDirection.rtl : TextDirection.ltr,
+          style: TextStyle(fontSize: size, fontWeight: weight, height: 1.25),
+        ),
+        if (where.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            where,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF8A8A8A), height: 1.35),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -633,7 +657,7 @@ class _CrownedName extends StatelessWidget {
             ],
           ),
         ),
-        Text(name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w800)),
+        _TrendName(name, size: 36, weight: FontWeight.w800),
       ],
     );
   }
@@ -917,71 +941,6 @@ class _HeaderBack extends StatelessWidget {
   }
 }
 
-class _RiyadhFrame extends StatelessWidget {
-  const _RiyadhFrame({required this.showCafes, required this.restaurantArrows});
-
-  final bool showCafes;
-  final int restaurantArrows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SizedBox(
-            width: 402,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
-              child: Column(
-                children: [
-                  const Text(
-                    'جديد الرياض',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 28),
-                  const Row(
-                    children: [
-                      Expanded(child: _Pill(label: 'عروض محدودة اليوم')),
-                      SizedBox(width: 10),
-                      Expanded(child: _Pill(label: 'جديد المنتجات الغذائية')),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  const Row(
-                    children: [
-                      Expanded(child: _Pill(label: 'افتتاح جديد')),
-                      SizedBox(width: 10),
-                      Expanded(child: _Pill(label: 'براند')),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  const Row(
-                    children: [
-                      Expanded(child: _Pill(label: 'الخصومات')),
-                      SizedBox(width: 10),
-                      Expanded(child: _Pill(label: 'جديد العطورات', color: Color(0xFFC6A24A))),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const _Pill(label: 'ترند المستخدمين هذا الأسبوع', compact: true),
-                  const Spacer(),
-                  _ArrowLabel(label: 'مطاعم', arrows: restaurantArrows),
-                  if (showCafes) ...[
-                    const SizedBox(height: 28),
-                    const _ArrowLabel(label: 'مقاهي', arrows: 2),
-                  ],
-                  const SizedBox(height: 48),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _HomeBar extends StatelessWidget {
   const _HomeBar({required this.label, this.onTap});
 
@@ -1014,32 +973,30 @@ class _HomeBar extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.label, this.color = kFlowGreen, this.compact = false, this.onTap});
+  const _Pill({required this.label, this.color = kFlowGreen, this.onTap});
 
   final String label;
   final Color color;
-  final bool compact;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         child: Container(
-          height: 28,
+          height: 46,
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.fade,
-            softWrap: false,
-            style: TextStyle(color: Colors.white, fontSize: compact ? 11 : 11, fontWeight: FontWeight.w500),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, height: 1.15),
           ),
         ),
       ),
@@ -1047,61 +1004,39 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _ArrowLabel extends StatelessWidget {
-  const _ArrowLabel({required this.label, required this.arrows, this.onTap});
+class _IncomingWord extends StatelessWidget {
+  const _IncomingWord({
+    required this.label,
+    required this.visible,
+    required this.motion,
+    required this.onTap,
+  });
 
   final String label;
-  final int arrows;
-  final VoidCallback? onTap;
+  final bool visible;
+  final Animation<double> motion;
+  final VoidCallback onTap;
+
+  static const _style = TextStyle(fontSize: 32, fontWeight: FontWeight.w500);
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < arrows; i++) ...[
-              const _LeftTriangle(),
-              if (i != arrows - 1) const SizedBox(width: 4),
-            ],
-            const SizedBox(width: 12),
-            Text(label, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w500)),
-          ],
+    if (!visible) return const SizedBox(height: 40);
+    return SizedBox(
+      height: 40,
+      child: AnimatedBuilder(
+        animation: motion,
+        builder: (context, child) {
+          final t = Curves.easeOut.transform(motion.value);
+          return Transform.translate(offset: Offset((1 - t) * 320, 0), child: child);
+        },
+        child: InkWell(
+          onTap: onTap,
+          child: Center(child: Text(label, style: _style)),
         ),
       ),
     );
   }
-}
-
-class _LeftTriangle extends StatelessWidget {
-  const _LeftTriangle();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(70, 48),
-      painter: _LeftTrianglePainter(),
-    );
-  }
-}
-
-class _LeftTrianglePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFF2F7FE0);
-    final path = Path()
-      ..moveTo(0, size.height / 2)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..close();
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _FilledBackMark extends StatelessWidget {

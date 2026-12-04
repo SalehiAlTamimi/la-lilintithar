@@ -15,6 +15,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('ديوانية العامرية'),
       _cafe('تيلر 39'),
       _cafe('قهوتنا زمان لتقديم المشروبات'),
+      _cafe('مقهى المائدة'),
     ],
     'central|البطحاء|restaurants' => [
       _cafe('كنتاكي'),
@@ -115,6 +116,10 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('كافيه مزاج'),
       _cafe('باركيف'),
       _cafe('تاج القهوة'),
+      _cafe('بوسكو'),
+      _cafe('كيما'),
+      _cafe('كي كافيه'),
+      _cafe('أورث'),
     ],
     'central|العليا|restaurants' => [
       _cafe('قصة منتو'),
@@ -124,6 +129,15 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('دجلة الرافدين'),
       _cafe('غاوي سمك'),
       _cafe('شواية الشروق'),
+      _cafe('كاتش 22'),
+      _cafe('دكتور فيش'),
+      _cafe('فانا'),
+      _cafe('دار لاونج'),
+      _cafe('تاف'),
+      _cafe('بلكونة 99'),
+      _cafe('نوزومي'),
+      _cafe('فيدرو'),
+      _cafe('زاد السلطان'),
     ],
     'central|العمل|cafes' => [
       _cafe('تيم هورتنز'),
@@ -237,9 +251,14 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('ديب فرايز'),
       _cafe('عنبه'),
       _cafe('مذاق ورق عنب'),
+      _cafe('ناشفيلز هوت تشيكن'),
+      _cafe('مطعم دانك'),
     ],
     'central|النموذجية|cafes' => [
       _cafe('قهوة الغدير'),
+      _cafe('سيسي'),
+      _cafe('الدلة المثلوثة'),
+      _cafe('أماسي الخليج'),
     ],
     'central|النموذجية|restaurants' => [
       _cafe('مطعم سيف الإمارات لتقديم الوجبات'),
@@ -288,6 +307,8 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
     ],
     'central|الوشام|cafes' => [
       _cafe('محامص شركة كيف الدلة للتجارة'),
+      _cafe('باب القاهرة'),
+      _cafe('داون تاون القاهرة'),
     ],
     'central|الوشام|restaurants' => [
       _cafe('بوابة اليمن للأكلات الشعبية'),
@@ -305,6 +326,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('رمان وتوت للأكلات المصرية'),
       _cafe('سبأ وذي ريدان للأكلات الشعبية'),
       _cafe('مطعم بلال الهندي'),
+      _cafe('هيلث ويلث'),
     ],
     'central|اليمامة|cafes' => [
       _cafe('روستنج آرت'),
@@ -479,6 +501,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('ثوى إشبيلية'),
       _cafe('ترانكيلو قهوة مختصة'),
       _cafe('ستاربكس'),
+      _cafe('رايز'),
     ],
     'east|اشبيلية|restaurants' => [
       _cafe('فلافل اشي زاكي'),
@@ -518,6 +541,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
     'east|الأندلس|restaurants' => [
       _cafe('بويل كوفي'),
       _cafe('قهوة العمدة محامص'),
+      _cafe('دتش برانش'),
     ],
     'east|الجزيرة|cafes' => [
       _cafe('مذاق النواعير'),
@@ -535,6 +559,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('دلة وشاهي الترويقة'),
       _cafe('كوفي شوب كومباني'),
       _cafe('دانكن'),
+      _cafe('كرسبش'),
     ],
     'east|الجنادرية|cafes' => [
       _cafe('يلو تشيري كافيه'),
@@ -598,10 +623,22 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('ذوق المثلوثة'),
       _cafe('شاورما لايك'),
       _cafe('مطعم ومشويات عدنان'),
+      _cafe('فيز'),
     ],
     'east|الخليج|restaurants' => [
       _cafe('عنوان القهوة'),
       _cafe('كرسبي كريم'),
+      _cafe('ركن الأفندي'),
+      _cafe('شاورما هليل'),
+      _cafe('سلطان دي لايت'),
+      _cafe('مليون شيف'),
+      _cafe('بروستد الحارة'),
+      _cafe('عمو أمير'),
+      _cafe('البطاط المبهر'),
+      _cafe('اللاهب'),
+      _cafe('مكرونة مها'),
+      _cafe('تيكا تويست'),
+      _cafe('فطائر الفرسان'),
     ],
     'east|الرمال|cafes' => [
       _cafe('موطن زمان للقهوة العربية'),
@@ -611,6 +648,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('نيفانا كافيه'),
       _cafe('سِرب قهوة مختصة'),
       _cafe('إيفانتس قهوة مختصة'),
+      _cafe('شاي مدفون'),
     ],
     'east|الرمال|restaurants' => [
       _cafe('رزمار'),
@@ -620,6 +658,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('قوت البحر للأسماك الطازجة'),
       _cafe('مطاعم النافورة'),
       _cafe('هرفي'),
+      _cafe('مشويات ركن الرافدين'),
     ],
     'east|الرماية|cafes' => [
       _cafe('هارديز'),
@@ -750,6 +789,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('الناضج'),
       _cafe('طبلية'),
       _cafe('كبدة وحمص'),
+      _cafe('أوربان جريل'),
     ],
     'east|الفاروق|cafes' => [
       _cafe('البطحاء الحديث للأكلات الشعبية'),
@@ -812,6 +852,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('شاورما مجمار'),
       _cafe('المطعم السعودي'),
       _cafe('مشاوي أبو زهرة'),
+      _cafe('هافا'),
     ],
     'east|القدس|restaurants' => [
       _cafe('خمسينه'),
@@ -823,6 +864,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('عنوان القهوة'),
       _cafe('جافا كافيه'),
       _cafe('صريح كوفي'),
+      _cafe('سالية'),
     ],
     'east|المشاعل|cafes' => [
       _cafe('زمزم'),
@@ -1010,6 +1052,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('قصر الكبابجي'),
       _cafe('سعد المهري للمظبي والمندي'),
       _cafe('داربار'),
+      _cafe('ناتمغ'),
     ],
     'east|النظيم|restaurants' => [
       _cafe('إيدمي'),
@@ -1054,6 +1097,9 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
     ],
     'east|النور|restaurants' => [
       _cafe('مقهى جمال'),
+      _cafe('المشويات التركية'),
+      _cafe('ألانكار'),
+      _cafe('فوال الشام'),
     ],
     'east|اليرموك|cafes' => [
       _cafe('بتلة بن'),
@@ -1148,6 +1194,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('دبل ثري'),
       _cafe('عنوان القهوة'),
       _cafe('سانڤا'),
+      _cafe('أندارينا'),
     ],
     'east|غرناطة|restaurants' => [
       _cafe('مطعم ومطبخ الموروث'),
@@ -1183,6 +1230,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('الطازج'),
       _cafe('ماما نورة'),
       _cafe('هرفي'),
+      _cafe('88 بورت'),
     ],
     'north|التعاون|cafes' => [
       _cafe('تيم هورتنز'),
@@ -1203,6 +1251,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('تيستي بايت'),
       _cafe('الحوت للمأكولات البحرية'),
       _cafe('ألو بيروت - صحارى مول'),
+      _cafe('دوت وينجز'),
     ],
     'north|الربيع|cafes' => [
       _cafe('أوفر أندر'),
@@ -1212,6 +1261,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('جوانز أون ثيرد'),
       _cafe('قهوة جميلة'),
       _cafe('قهوة كوميونيتي'),
+      _cafe('كروي'),
     ],
     'north|الربيع|restaurants' => [
       _cafe('هوتشو'),
@@ -1239,6 +1289,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('فنديم'),
       _cafe('كورتاكو'),
       _cafe('دولان'),
+      _cafe('أموري ديل باسيون'),
     ],
     'north|الصحافة|cafes' => [
       _cafe('ليتو'),
@@ -1249,6 +1300,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('دانكن'),
       _cafe('سينابون'),
       _cafe('آرتشي'),
+      _cafe('كابري'),
     ],
     'north|الصحافة|restaurants' => [
       _cafe('ستيك هاوس'),
@@ -1264,6 +1316,8 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('صامولجي'),
       _cafe('سوشي كاونتر'),
       _cafe('كاف تريا'),
+      _cafe('كاش كان'),
+      _cafe('نيو شانغهاي'),
     ],
     'north|العارض|cafes' => [
       _cafe('آرتشي'),
@@ -1298,6 +1352,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('جوجي كيتشن'),
       _cafe('نوماس'),
       _cafe('لو ماشو'),
+      _cafe('برجر فهدة'),
     ],
     'north|العقيق|cafes' => [
       _cafe('نوار كافيه'),
@@ -1308,6 +1363,9 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('كويارد'),
       _cafe('كافينيشن'),
       _cafe('محامص بذور الكيف'),
+      _cafe('تيل'),
+      _cafe('إي إل آند إن'),
+      _cafe('قرين بوتل'),
     ],
     'north|العقيق|restaurants' => [
       _cafe('أسادور دي أراندا'),
@@ -1324,6 +1382,10 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('بان تاي'),
       _cafe('ناك'),
       _cafe('مشويات الأطلال'),
+      _cafe('الكامينو'),
+      _cafe('برج الحمام'),
+      _cafe('طوفرية'),
+      _cafe('ذا فينيل إمبر'),
     ],
     'north|الغدير|cafes' => [
       _cafe('قهوة الطريق'),
@@ -1335,6 +1397,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('دانكن'),
       _cafe('سينابون'),
       _cafe('رووتس كافي هاوس'),
+      _cafe('أوليكا'),
     ],
     'north|الغدير|restaurants' => [
       _cafe('٧ أضلاع'),
@@ -1428,6 +1491,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('كروس كوفي'),
       _cafe('كاوا'),
       _cafe('دانونا'),
+      _cafe('روستينغ آرت'),
     ],
     'north|المصيف|restaurants' => [
       _cafe('أوبريشن فلافل'),
@@ -1488,6 +1552,8 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('برجر كنج'),
       _cafe('دجاج تكساس'),
       _cafe('هارديز'),
+      _cafe('فاتي'),
+      _cafe('أفندار'),
     ],
     'north|الملك عبدالله|cafes' => [
       _cafe('قهوة لامي نم'),
@@ -1498,6 +1564,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('جافا كافيه'),
       _cafe('مقهى جراميوم'),
       _cafe('مقهى نحاسية'),
+      _cafe('تاشاس'),
     ],
     'north|الملك عبدالله|restaurants' => [
       _cafe('شرمب شاك'),
@@ -1518,6 +1585,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('محمصة قهوة شفل'),
       _cafe('يم محمصة وقهوة'),
       _cafe('طَول كافيه'),
+      _cafe('أتموسفير'),
     ],
     'north|الملك فهد|restaurants' => [
       _cafe('ندى الريف'),
@@ -1553,6 +1621,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('تروبيكا'),
       _cafe('ليكس'),
       _cafe('ديستانس أويي'),
+      _cafe('إكسير البن'),
     ],
     'north|النخيل|restaurants' => [
       _cafe('فلافل ثمار'),
@@ -1563,6 +1632,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('شجرة الزيتون'),
       _cafe('البيت الرومانسي'),
       _cafe('القرية الصغيرة'),
+      _cafe('موزاييك'),
     ],
     'north|الندى|cafes' => [
       _cafe('أليس'),
@@ -1600,6 +1670,10 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('آرتشي'),
       _cafe('ليفارنو'),
       _cafe('سقيفة القهوة'),
+      _cafe('أوبو'),
+      _cafe('ريثم'),
+      _cafe('ريبوستري'),
+      _cafe('قرين'),
     ],
     'north|النرجس|restaurants' => [
       _cafe('بيتوتي'),
@@ -1614,6 +1688,9 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('زعتر وزيت'),
       _cafe('شاورما كلاسك'),
       _cafe('اليخت الشامي'),
+      _cafe('فيرست ستريت برغر'),
+      _cafe('أوت باك'),
+      _cafe('برجر الجزار'),
     ],
     'north|النزهة|cafes' => [
       _cafe('معادلة القهوة'),
@@ -1730,11 +1807,13 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('التراث الهندي'),
       _cafe('لودد برجر'),
       _cafe('ديسي مجلس'),
+      _cafe('بانجان'),
     ],
     'north|حطين|cafes' => [
       _cafe('إيزي بيكري'),
       _cafe('جافا تايم'),
       _cafe('الذوق المغربي'),
+      _cafe('نووا'),
     ],
     'north|حطين|restaurants' => [
       _cafe('لوريس'),
@@ -1744,6 +1823,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('شواية الخليج'),
       _cafe('كنتاكي'),
       _cafe('كوخ الفطيرة الدمشقية'),
+      _cafe('شوكت'),
     ],
     'south|أحد|cafes' => [
       _cafe('كيان - أحد، ديراب', lines: [
@@ -1804,6 +1884,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('يوم الكافيين'),
       _cafe('بُر'),
       _cafe('شاي وسمسم'),
+      _cafe('نواسة'),
     ],
     'south|الدار البيضاء|restaurants' => [
       _cafe('بيت الشواية'),
@@ -1899,6 +1980,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('هامبرغيني'),
       _cafe('بيت الشواية'),
       _cafe('روافد بغداد للمشويات'),
+      _cafe('الصرح السليم'),
     ],
     'south|المحمدية|cafes' => [
       _cafe('إير قهوة مختصة'),
@@ -2004,6 +2086,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
     ],
     'south|المنصورة|restaurants' => [
       _cafe('العريجاء شاورما'),
+      _cafe('مكتوم حضرموت'),
     ],
     'south|بدر|cafes' => [
       _cafe('لوفتي'),
@@ -2186,6 +2269,14 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('مذاق قرمشة للمأكولات البحرية'),
       _cafe('بروستد كي'),
       _cafe('بيتزا رام'),
+      _cafe('طحينة'),
+      _cafe('ماين ستريت برغر'),
+      _cafe('جندوفلي'),
+      _cafe('ذا بوتشر شوب'),
+      _cafe('إيتالي'),
+      _cafe('وو سامجيوب'),
+      _cafe('فيش فاكتوري'),
+      _cafe('باكو'),
     ],
     'west|السويدي الغربي|cafes' => [
       _cafe('البيت الصنعاني للأكلات الشعبية'),
@@ -2217,6 +2308,11 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
     'west|السويدي|restaurants' => [
       _cafe('البطحاء جبرة الرياض'),
       _cafe('ركن هادي'),
+      _cafe('زيتون'),
+      _cafe('جافنا'),
+      _cafe('نهر الروشة'),
+      _cafe('تيكاوي'),
+      _cafe('مذاق التوفيق'),
     ],
     'west|العريجاء الغربية|cafes' => [
       _cafe('نوري كافيه'),
@@ -2310,6 +2406,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('بروستد كوفي'),
       _cafe('بخاري ورود الصفا'),
       _cafe('فوال ومخبز وسم الطائف للأكلات الشعبية'),
+      _cafe('تي جي آي فرايديز'),
     ],
     'west|المعذر|cafes' => [
       _cafe('برواز'),
@@ -2361,9 +2458,25 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('أبو غالي للكباب'),
       _cafe('ذوق الوادي'),
       _cafe('مأكولات باكستانية للوجبات السريعة'),
+      _cafe('تشينو'),
+      _cafe('كوريسيا'),
+      _cafe('كافيه إل'),
     ],
     'west|الهدا|restaurants' => [
       _cafe('زهرة الكل'),
+      _cafe('ماديو'),
+      _cafe('جيم خانا'),
+      _cafe('بيرنجاك'),
+      _cafe('سكوتس'),
+      _cafe('سباجو'),
+      _cafe('ساسو'),
+      _cafe('فيردي'),
+      _cafe('كي سباكا'),
+      _cafe('راؤول'),
+      _cafe('ياكينيكو مافيا'),
+      _cafe('واقيو مافيا'),
+      _cafe('سيكسي فيش'),
+      _cafe('تيروزوشي'),
     ],
     'west|أم الحمام الشرقي|cafes' => [
       _cafe('أون أوف كوفي'),
@@ -2493,6 +2606,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('زاوية المراسيم البخاري'),
       _cafe('السدة'),
       _cafe('جريف الرياض'),
+      _cafe('ذوق الرواد'),
     ],
     'west|ظهرة البديعة|cafes' => [
       _cafe('إنجويد'),
@@ -2520,6 +2634,7 @@ List<_Entry> _copiedEntries(String slug, String neighborhood, String kind) {
       _cafe('ماكي هاوس'),
       _cafe('كاليفورنيا برجر'),
       _cafe('شرمب نيشن'),
+      _cafe('فيريسك'),
     ],
     'west|ظهرة لبن|cafes' => [
       _cafe('هاف تن'),

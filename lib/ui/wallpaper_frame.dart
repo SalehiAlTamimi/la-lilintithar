@@ -41,17 +41,8 @@ class _WallpaperBackdropState extends State<WallpaperBackdrop> {
         children: [
           const ColoredBox(color: Colors.white),
           if (bytes != null)
-            Center(
-              child: SizedBox(
-                width: 402,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true),
-                    const ColoredBox(color: Color(0x66FFFFFF)),
-                  ],
-                ),
-              ),
+            Positioned.fill(
+              child: Image.memory(bytes, fit: BoxFit.cover, alignment: Alignment.center, gaplessPlayback: true),
             ),
           widget.child,
         ],

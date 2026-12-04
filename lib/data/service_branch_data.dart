@@ -1613,6 +1613,8 @@ const barberLists = <String, List<String>>{
     'الامير فيصل بن عبدالرحمن:',
     'اخرى:',
   ],
+  'المحمدية': [],
+  'المروة': [],
 };
 
 const bankHub = <String>[

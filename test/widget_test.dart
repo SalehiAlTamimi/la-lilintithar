@@ -17,7 +17,12 @@ void main() {
     await _leaveSplash(tester);
     expect(find.text('وجديد الرياض'), findsOneWidget);
     expect(find.text('انا شركة/مؤسسة'), findsOneWidget);
-    expect(find.text('(تحت الصيانة)'), findsNWidgets(2));
+    expect(find.text('لا للإنتظار | والجديد'), findsOneWidget);
+    expect(find.text('جدة'), findsOneWidget);
+    expect(find.text('الدمام'), findsOneWidget);
+    expect(find.text('مكة'), findsOneWidget);
+    expect(find.text('وجديد الكويت'), findsNothing);
+    expect(find.text('(تحت الصيانة)'), findsNothing);
 
     await tester.tap(find.text('إنشاء حساب'));
     await tester.pumpAndSettle();

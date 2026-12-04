@@ -5,6 +5,7 @@ class AppRoutes {
   static const company = '/company';
   static const home = '/home';
   static const account = '/account';
+  static const myUpdates = '/account/updates';
   static const privacy = '/account/privacy';
   static const deleteAccount = '/account/delete';
   static const wait = '/wait';

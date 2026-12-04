@@ -134,15 +134,12 @@ String? usernameIssue(String raw) {
   if (name.isEmpty) return 'اكتب اسم المستخدم';
   if (RegExp('[A-Za-z]').hasMatch(name)) return 'الأحرف الإنجليزية غير مسموحة';
   final parts = name.split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
-  if (parts.length < 2) return 'اكتب الاسم ثم حرفًا عربيًا منفصلًا';
+  if (parts.length < 2) return 'اكتب الاسم ثم فراغًا ثم حرفًا أو أرقامًا';
   if (!RegExp(r'^[\u0621-\u064A]{2,}$').hasMatch(parts.first)) return 'الاسم الأول حروف عربية متصلة';
-  var hasLetter = false;
   for (final part in parts.skip(1)) {
     final letter = RegExp(r'^[\u0621-\u064A]$').hasMatch(part);
-    final digits = RegExp(r'^[0-9\u0660-\u0669]+$').hasMatch(part);
+    final digits = RegExp(r'^[0-9\u0660-\u0669\u06F0-\u06F9]+$').hasMatch(part);
     if (!letter && !digits) return 'بعد الاسم: حرف عربي واحد، أو أرقام متصلة';
-    if (letter) hasLetter = true;
   }
-  if (!hasLetter) return 'أضف حرفًا عربيًا منفصلًا بعد الاسم';
   return null;
 }

@@ -791,6 +791,16 @@ class _ServiceList extends StatelessWidget {
                 ),
               ),
             ),
+            const Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: 402,
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8, right: 50),
+                  child: Align(alignment: Alignment.topRight, child: HomeReturnChip()),
+                ),
+              ),
+            ),
             Positioned(
               left: 0,
               bottom: 0,

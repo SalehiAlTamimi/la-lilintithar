@@ -150,6 +150,7 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     AppRoutes.company => const CompanyScreen(),
     AppRoutes.home => const HomeScreen(),
     AppRoutes.account => const AccountScreen(),
+    AppRoutes.myUpdates => const MyUpdatesScreen(),
     AppRoutes.privacy => const PrivacyPolicyScreen(),
     AppRoutes.deleteAccount => const DeleteAccountScreen(),
     AppRoutes.wait => WaitDetailsScreen(place: settings.arguments! as WaitPlace),

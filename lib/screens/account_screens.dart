@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/account_deletion.dart';
+import '../data/strike_store.dart';
 import '../routes.dart';
 import '../ui/flow_scaffold.dart';
+import '../ui/glitch_text.dart';
 
 const privacyPolicyText = '''
 سياسة الخصوصية — لا للإنتظار
@@ -56,6 +58,11 @@ class AccountScreen extends StatelessWidget {
                 const Text('الحساب', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 28),
                 _AccountButton(
+                  label: 'تحديثاتي',
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.myUpdates),
+                ),
+                const SizedBox(height: 12),
+                _AccountButton(
                   label: 'سياسة الخصوصية',
                   onTap: () => Navigator.pushNamed(context, AppRoutes.privacy),
                 ),
@@ -71,6 +78,68 @@ class AccountScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class MyUpdatesScreen extends StatefulWidget {
+  const MyUpdatesScreen({super.key});
+
+  @override
+  State<MyUpdatesScreen> createState() => _MyUpdatesScreenState();
+}
+
+class _MyUpdatesScreenState extends State<MyUpdatesScreen> {
+  String _stamp(DateTime time) {
+    final local = time.toLocal();
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${local.year}-$month-$day $hour:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<OwnStrike>(
+      stream: StrikeStore.watchOwn(),
+      builder: (context, snapshot) {
+        final strike = snapshot.data ?? const OwnStrike();
+        final ready = snapshot.connectionState != ConnectionState.waiting || snapshot.hasData;
+        final last = strike.at == null ? 'لا يوجد' : _stamp(strike.at!);
+        return Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: SizedBox(
+                width: 402,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+                  children: [
+                    const Text('تحديثاتي', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 28),
+                    const Text('عدد تحديثاتي:', textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+                    const SizedBox(height: 8),
+                    ready
+                        ? GlitchText('${strike.count}', strong: true, textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700))
+                        : const Text('...', textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 24),
+                    const Text('آخر تحديث:', textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+                    const SizedBox(height: 8),
+                    Text(
+                      ready ? last : '...',
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    const SizedBox(height: 36),
+                    _AccountButton(label: 'رجوع', onTap: () => Navigator.pop(context)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

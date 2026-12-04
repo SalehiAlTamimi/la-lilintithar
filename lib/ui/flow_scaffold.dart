@@ -65,6 +65,30 @@ void popToHome(BuildContext context) {
   }
 }
 
+/// Orange chip opposite رجوع. Returns to the home screen.
+class HomeReturnChip extends StatelessWidget {
+  const HomeReturnChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFF8C1A),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: () => popToHome(context),
+        borderRadius: BorderRadius.circular(18),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(
+            'عودة الرئيسة',
+            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, height: 1.1),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 const kFlowGreen = Color(0xFF2FCB4E);
 const kFlowTeal = Color(0xFF2DD4BF);
 

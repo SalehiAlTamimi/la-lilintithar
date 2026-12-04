@@ -8,6 +8,7 @@ import '../data/auth_service.dart';
 import '../data/device_cooldown.dart';
 import '../routes.dart';
 import '../ui/flow_scaffold.dart';
+import '../ui/glitch_text.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -103,12 +104,20 @@ class _BrandLogo extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        ClipRect(
+          child: Align(
+            alignment: Alignment.center,
+            heightFactor: 0.38,
+            child: Image.asset('assets/icon/app_icon.png', width: 280, fit: BoxFit.fitWidth),
+          ),
+        ),
+        const SizedBox(height: 8),
         const Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text('لا', style: TextStyle(color: kFlowGreen, fontSize: 56, fontWeight: FontWeight.w900, height: 1)),
-            Text('للإنتظار', style: mark),
+            GlitchText('لا', style: TextStyle(color: kFlowGreen, fontSize: 56, fontWeight: FontWeight.w900, height: 1)),
+            GlitchText('للإنتظار', style: mark),
             Padding(
               padding: EdgeInsets.only(bottom: 10),
               child: Text('TM', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1)),
@@ -144,7 +153,7 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 54),
-              const Text(
+              const GlitchText(
                 'لا للإنتظار',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.2),
@@ -181,11 +190,12 @@ class LoginScreen extends StatelessWidget {
                 onTap: () => Navigator.pushNamed(context, AppRoutes.company),
               ),
               const SizedBox(height: 36),
-              const Row(
-                children: [
-                  Expanded(child: _CityColumn(city: 'وجديد الكويت')),
-                  Expanded(child: _CityColumn(city: 'وجديد جدة')),
-                ],
+              Align(
+                alignment: Alignment.centerRight,
+                child: Transform.translate(
+                  offset: const Offset(18, 0),
+                  child: const _SaudiCities(),
+                ),
               ),
               const Spacer(),
               const Text(
@@ -212,9 +222,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _username = TextEditingController();
-  final _updates = TextEditingController();
   final _store = AccountStore();
-  String _lastUpdate = '';
   String? _note;
   bool _sending = false;
 
@@ -225,8 +233,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted || account == null) return;
       _email.text = account.email;
       _username.text = account.username;
-      _updates.text = account.updates == 0 ? '' : '${account.updates}';
-      setState(() => _lastUpdate = account.lastUpdate);
     });
   }
 
@@ -235,17 +241,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _email.dispose();
     _password.dispose();
     _username.dispose();
-    _updates.dispose();
     super.dispose();
   }
 
   Future<void> _remember() async {
-    final count = int.tryParse(_updates.text.trim()) ?? 0;
     await _store.saveProfile(
       email: _email.text,
       username: _username.text,
-      updates: count,
-      lastUpdate: _lastUpdate,
+      updates: 0,
+      lastUpdate: '',
       verified: AuthService.user?.emailVerified ?? false,
     );
   }
@@ -275,7 +279,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() {
       _sending = true;
       _note = null;
-      _lastUpdate = _stamp();
     });
     final error = await AuthService.signUp(email: email, password: password);
     if (!mounted) return;
@@ -294,15 +297,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     Navigator.pushNamedAndRemoveUntil(context, AppRoutes.verifyEmail, (route) => false);
   }
 
-  String _stamp() {
-    final now = DateTime.now();
-    final month = now.month.toString().padLeft(2, '0');
-    final day = now.day.toString().padLeft(2, '0');
-    final hour = now.hour.toString().padLeft(2, '0');
-    final minute = now.minute.toString().padLeft(2, '0');
-    return '${now.year}-$month-$day $hour:$minute';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -311,7 +305,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(28, 48, 28, 24),
           children: [
-            const Text(
+            const GlitchText(
               'لا للإنتظار',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
@@ -338,10 +332,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             const SizedBox(height: 8),
             _GrayInput(controller: _password, hint: '6 أحرف على الأقل', obscure: true),
-            TextButton(
-              onPressed: _sending ? null : _createAccount,
-              child: Text(_sending ? 'جاري الإنشاء' : 'إنشاء الحساب', style: const TextStyle(color: Colors.black, fontSize: 14)),
-            ),
+            const SizedBox(height: 8),
             _GrayInput(controller: _username, hint: 'اسمي الاول مع حرفين بعده لتميز المستخدم!'),
             const SizedBox(height: 6),
             const Text(
@@ -353,22 +344,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 6),
               Text(_note!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Color(0xFF8E1515))),
             ],
-            const SizedBox(height: 16),
-            const Text('عدد تحديثاتي:', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
-            const SizedBox(height: 8),
-            _GrayInput(
-              controller: _updates,
-              hint: '0',
-              onChanged: (_) {
-                setState(() => _lastUpdate = _stamp());
-                _remember();
-              },
-            ),
-            const SizedBox(height: 16),
-            const Text('آخر تحديث:', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
-            const SizedBox(height: 8),
-            _GrayField(_lastUpdate.isEmpty ? '' : _lastUpdate),
             const SizedBox(height: 28),
+            _GreenBar(label: _sending ? 'جاري الإنشاء' : 'إنشاء حساب', onTap: _sending ? () {} : _createAccount),
+            const SizedBox(height: 18),
             _GreenBar(label: 'رجوع', onTap: () => Navigator.pop(context)),
             const SizedBox(height: 16),
             TextButton(
@@ -407,7 +385,7 @@ class CompanyScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 72),
-              const Text(
+              const GlitchText(
                 'لا للإنتظار',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.2),
@@ -682,46 +660,52 @@ class _GrayInput extends StatelessWidget {
   }
 }
 
-class _GrayField extends StatelessWidget {
-  const _GrayField(this.text);
-
-  final String text;
+class _SaudiCities extends StatelessWidget {
+  const _SaudiCities();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 28,
-      width: double.infinity,
-      alignment: Alignment.center,
-      color: const Color(0xFFD9D9D9),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 14, color: Colors.black),
-      ),
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GlitchText(
+          'لا للإنتظار | والجديد',
+          textAlign: TextAlign.right,
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.2),
+        ),
+        SizedBox(height: 10),
+        _CityChip('جدة'),
+        SizedBox(height: 12),
+        _CityChip('الدمام'),
+        SizedBox(height: 12),
+        _CityChip('مكة'),
+      ],
     );
   }
 }
 
-class _CityColumn extends StatelessWidget {
-  const _CityColumn({required this.city});
+class _CityChip extends StatelessWidget {
+  const _CityChip(this.label);
 
-  final String city;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const Text('لا للإنتظار', textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
-        const SizedBox(height: 12),
-        Text(city, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-        const SizedBox(height: 12),
-        const Text(
-          '(تحت الصيانة)',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Color(0xFFE53935), fontSize: 14),
+    return SizedBox(
+      width: 96,
+      height: 34,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color(0xFF4A148C),
+          borderRadius: BorderRadius.circular(14),
         ),
-      ],
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, height: 1.1),
+          ),
+        ),
+      ),
     );
   }
 }
