@@ -57,6 +57,8 @@ class FavoriteStore extends ChangeNotifier {
 
   List<FavoritePlace> get places => List.unmodifiable(_places);
 
+  bool get ready => _ready;
+
   bool contains(FavoritePlace place) => _places.any((item) => item.key == place.key);
 
   String? get _uid {
@@ -79,6 +81,25 @@ class FavoriteStore extends ChangeNotifier {
       notifyListeners();
       await _pullRemote(ticket, uid);
     }
+    if (ticket != _ticket) return;
+    _ready = true;
+    notifyListeners();
+  }
+
+  /// Re-reads the signed-in account's favorites without clearing the list first.
+  /// Used when the app resumes so the home-screen widget can publish a fresh snapshot.
+  Future<void> reload() async {
+    final uid = _uid;
+    if (!_ready || uid != _bound) {
+      await ensureLoaded();
+      return;
+    }
+    if (uid == null) {
+      notifyListeners();
+      return;
+    }
+    final ticket = ++_ticket;
+    await _pullRemote(ticket, uid);
     if (ticket != _ticket) return;
     _ready = true;
     notifyListeners();

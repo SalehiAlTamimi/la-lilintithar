@@ -6,6 +6,7 @@ import '../data/account_store.dart';
 import '../data/admin_log.dart';
 import '../data/auth_service.dart';
 import '../data/device_cooldown.dart';
+import '../data/widget_nav.dart';
 import '../routes.dart';
 import '../ui/flow_scaffold.dart';
 import '../ui/glitch_text.dart';
@@ -38,7 +39,7 @@ class _SplashScreenState extends State<SplashScreen> {
       final next = AuthService.canEnter
           ? AppRoutes.home
           : (AuthService.user != null ? AppRoutes.verifyEmail : AppRoutes.login);
-      Navigator.pushReplacementNamed(context, next);
+      WidgetNav.finishSplash(context, next);
       return;
     }
     setState(() => _step += 1);
