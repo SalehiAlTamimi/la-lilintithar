@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/strike_store.dart';
+import '../routes.dart';
 import 'strike_mark.dart';
 
 const _glow = [Shadow(color: Color(0xE6FFFFFF), blurRadius: 10), Shadow(color: Color(0x80FFFFFF), blurRadius: 18)];
@@ -186,12 +187,15 @@ class _EmptyAppIcon extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final side = constraints.maxHeight;
-        return SizedBox(
-          width: side,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xFFC8C8C8),
+        return GestureDetector(
+          key: const Key('arena-entry'),
+          onTap: () => Navigator.pushNamed(context, AppRoutes.arena),
+          child: SizedBox(
+            width: side,
+            height: side,
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(side * 0.22),
+              child: Image.asset('assets/arena/icon.png', fit: BoxFit.cover),
             ),
           ),
         );

@@ -84,5 +84,225 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
+
+    function nickOk(name) {
+      return name is string && name.matches('^[A-Za-z0-9]{3,14}$');
+    }
+    function dayStamp(t) {
+      return t.year() * 10000 + t.month() * 100 + t.day();
+    }
+    function priceOf(id) {
+      return id == 'yuna' ? 100
+        : id == 'aoi' ? 140
+        : id == 'ryo' ? 160
+        : id == 'nari' ? 160
+        : id == 'toka' ? 120
+        : id == 'kumo' ? 130
+        : id == 'ren' ? 90
+        : id == 'mio' ? 150
+        : id == 'daichi' ? 220
+        : id == 'cannon' ? 180
+        : id == 'gate' ? 170
+        : 0;
+    }
+    function exclusiveCard(id) {
+      return id == 'yoru' || id == 'sena';
+    }
+    function matchGap() {
+      return resource.data.lastMatchAt == null
+        || request.time > resource.data.lastMatchAt + duration.value(20, 's');
+    }
+    function owns(id) {
+      return id is string
+        && request.resource.data.owned.keys().hasAny([id])
+        && request.resource.data.owned[id] >= 1;
+    }
+    function starterOwned(owned) {
+      return owned.keys().size() == 23
+        && owned.rino == 1 && owned.mira == 1 && owned.kaito == 1 && owned.haru == 1
+        && owned.sora == 1 && owned.shin == 1 && owned.hana == 1 && owned.bow == 1
+        && owned.nest == 1 && owned.dew == 1
+        && owned.yuna == 0 && owned.aoi == 0 && owned.ryo == 0 && owned.nari == 0
+        && owned.toka == 0 && owned.kumo == 0 && owned.ren == 0 && owned.mio == 0
+        && owned.daichi == 0 && owned.cannon == 0 && owned.gate == 0
+        && owned.yoru == 0 && owned.sena == 0;
+    }
+
+    match /arenaProfiles/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && nickOk(request.resource.data.nickname)
+        && request.resource.data.coins == 160
+        && starterOwned(request.resource.data.owned)
+        && request.resource.data.deck is list
+        && request.resource.data.deck.size() == 10
+        && request.resource.data.deck[0] == 'haru'
+        && request.resource.data.deck[1] == 'rino'
+        && request.resource.data.deck[2] == 'mira'
+        && request.resource.data.deck[3] == 'sora'
+        && request.resource.data.deck[4] == 'shin'
+        && request.resource.data.deck[5] == 'kaito'
+        && request.resource.data.deck[6] == 'hana'
+        && request.resource.data.deck[7] == 'bow'
+        && request.resource.data.deck[8] == 'nest'
+        && request.resource.data.deck[9] == 'dew'
+        && request.resource.data.bannerColor == 0
+        && request.resource.data.bannerEmblem == 0
+        && request.resource.data.bannerMotto == 0
+        && request.resource.data.winStreak == 0
+        && request.resource.data.wins == 0
+        && request.resource.data.losses == 0
+        && request.resource.data.draws == 0
+        && request.resource.data.dailyDay == 0
+        && request.resource.data.lastBuy == ''
+        && request.resource.data.lastChestCard == ''
+        && request.resource.data.lastMatchAt == null
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'nickname', 'coins', 'owned', 'deck', 'bannerColor', 'bannerEmblem', 'bannerMotto',
+          'winStreak', 'wins', 'losses', 'draws', 'dailyDay', 'lastBuy', 'lastChestCard',
+          'lastMatchAt', 'updatedAt'
+        ]);
+      allow update: if isOwner(uid) && (
+        (nickOk(request.resource.data.nickname)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (request.resource.data.deck is list
+          && request.resource.data.deck.size() == 10
+          && owns(request.resource.data.deck[0]) && owns(request.resource.data.deck[1])
+          && owns(request.resource.data.deck[2]) && owns(request.resource.data.deck[3])
+          && owns(request.resource.data.deck[4]) && owns(request.resource.data.deck[5])
+          && owns(request.resource.data.deck[6]) && owns(request.resource.data.deck[7])
+          && owns(request.resource.data.deck[8]) && owns(request.resource.data.deck[9])
+          && request.resource.data.owned == resource.data.owned
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deck', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (request.resource.data.bannerColor is int && request.resource.data.bannerColor >= 0 && request.resource.data.bannerColor <= 5
+          && request.resource.data.bannerEmblem is int && request.resource.data.bannerEmblem >= 0 && request.resource.data.bannerEmblem <= 5
+          && request.resource.data.bannerMotto is int && request.resource.data.bannerMotto >= 0 && request.resource.data.bannerMotto <= 7
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bannerColor', 'bannerEmblem', 'bannerMotto', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (priceOf(request.resource.data.lastBuy) > 0
+          && resource.data.owned[request.resource.data.lastBuy] == 0
+          && request.resource.data.coins == resource.data.coins - priceOf(request.resource.data.lastBuy)
+          && request.resource.data.owned[request.resource.data.lastBuy] == 1
+          && request.resource.data.owned.diff(resource.data.owned).affectedKeys().hasOnly([request.resource.data.lastBuy])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'owned', 'lastBuy', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (request.resource.data.dailyDay == dayStamp(request.time)
+          && resource.data.dailyDay != dayStamp(request.time)
+          && request.resource.data.coins == resource.data.coins + 100
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'dailyDay', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time)
+        || (matchGap()
+          && request.resource.data.lastMatchAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.coins == resource.data.coins + 60
+          && request.resource.data.wins == resource.data.wins + 1
+          && request.resource.data.winStreak == resource.data.winStreak + 1
+          && request.resource.data.lastChestCard is string
+          && (request.resource.data.lastChestCard == ''
+            || (exclusiveCard(request.resource.data.lastChestCard)
+              && request.resource.data.owned.diff(resource.data.owned).affectedKeys().hasOnly([request.resource.data.lastChestCard])
+              && request.resource.data.owned[request.resource.data.lastChestCard] == resource.data.owned[request.resource.data.lastChestCard] + 1))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            request.resource.data.lastChestCard == ''
+              ? ['coins', 'wins', 'winStreak', 'lastMatchAt', 'updatedAt', 'lastChestCard']
+              : ['coins', 'wins', 'winStreak', 'lastMatchAt', 'updatedAt', 'lastChestCard', 'owned']
+          ))
+        || (matchGap()
+          && request.resource.data.losses == resource.data.losses + 1
+          && request.resource.data.winStreak == 0
+          && request.resource.data.lastChestCard == ''
+          && request.resource.data.coins == resource.data.coins
+          && request.resource.data.lastMatchAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['losses', 'winStreak', 'lastMatchAt', 'updatedAt', 'lastChestCard']))
+        || (matchGap()
+          && request.resource.data.draws == resource.data.draws + 1
+          && request.resource.data.winStreak == resource.data.winStreak
+          && request.resource.data.coins == resource.data.coins
+          && request.resource.data.lastChestCard == ''
+          && request.resource.data.lastMatchAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['draws', 'lastMatchAt', 'updatedAt', 'lastChestCard']))
+      );
+      allow delete: if false;
+
+      match /chests/{id} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.coins == 60
+          && request.resource.data.at == request.time
+          && request.resource.data.card is string
+          && (request.resource.data.card == '' || exclusiveCard(request.resource.data.card));
+        allow update, delete: if false;
+      }
+    }
+
+    match /arenaQueue/{uid} {
+      allow read: if signedIn();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && nickOk(request.resource.data.nickname)
+        && request.resource.data.deck is list
+        && request.resource.data.deck.size() == 10
+        && request.resource.data.joinedAt == request.time
+        && request.resource.data.claimedBy == null;
+      allow update: if signedIn()
+        && resource.data.claimedBy == null
+        && request.resource.data.claimedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedBy']);
+      allow delete: if isOwner(uid) || (signedIn() && resource.data.claimedBy == request.auth.uid);
+    }
+
+    match /arenaMatches/{id} {
+      function side() {
+        return signedIn() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      }
+      allow read: if side();
+      allow create: if signedIn()
+        && request.resource.data.a == request.auth.uid
+        && request.resource.data.b is string
+        && request.resource.data.b.size() > 0
+        && request.resource.data.b != request.auth.uid
+        && request.resource.data.aName is string
+        && request.resource.data.bName is string
+        && request.resource.data.aDeck is list
+        && request.resource.data.aDeck.size() == 10
+        && request.resource.data.bDeck is list
+        && request.resource.data.bDeck.size() == 10
+        && request.resource.data.seed is int
+        && request.resource.data.status == 'live'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.winner == null
+        && request.resource.data.keys().hasOnly(['a', 'b', 'aName', 'bName', 'aDeck', 'bDeck', 'seed', 'status', 'createdAt', 'winner']);
+      allow update: if side() && (
+        (resource.data.a == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aPing', 'snap', 'snapAt', 'status', 'winner']))
+        || (resource.data.b == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bPing']))
+      );
+      allow delete: if false;
+
+      match /plays/{playId} {
+        function inMatch() {
+          let data = get(/databases/$(database)/documents/arenaMatches/$(id)).data;
+          return signedIn() && (data.a == request.auth.uid || data.b == request.auth.uid);
+        }
+        allow read: if inMatch();
+        allow create: if inMatch()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.card is string
+          && request.resource.data.card.size() > 0
+          && request.resource.data.card.size() < 24
+          && request.resource.data.x is number
+          && request.resource.data.y is number
+          && request.resource.data.seq is int
+          && request.resource.data.seq > 0
+          && request.resource.data.seq < 500;
+        allow update, delete: if false;
+      }
+    }
   }
 }
