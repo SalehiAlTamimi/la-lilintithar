@@ -48,6 +48,9 @@ class BattleUnit {
   final bool spawner;
   final int parentId;
   double attackCd = 0;
+  double face = 0;
+  double attackT = 0;
+  bool moving = false;
   double slowT = 0;
   double rootT = 0;
   double burnT = 0;
@@ -132,6 +135,8 @@ class BattleSim {
   final List<BattleUnit> units = [];
   final List<BattleShot> shots = [];
   final List<BattlePing> pings = [];
+  final List<String> soundCues = [];
+  final List<String> netSounds = [];
   final List<_Delayed> _delayed = [];
   double time = 0;
   BattleOutcome? outcome;
@@ -165,6 +170,8 @@ class BattleSim {
       if (unit.slowT > 0) unit.slowT -= dt;
       if (unit.rootT > 0) unit.rootT -= dt;
       if (unit.attackCd > 0) unit.attackCd -= dt;
+      if (unit.attackT > 0) unit.attackT = math.max(0, unit.attackT - dt);
+      unit.moving = false;
       if (unit.burnT > 0) {
         unit.burnT -= dt;
         _hurt(unit, 18 * dt);
@@ -177,7 +184,7 @@ class BattleSim {
     for (final unit in actors) {
       if (!unit.alive) continue;
       if (unit.speed <= 0) {
-        _tryAttack(unit);
+        _tryAttack(unit, dt);
         continue;
       }
       final target = _acquire(unit);
@@ -186,7 +193,7 @@ class BattleSim {
       if (_dist(unit, target) > reach) {
         _moveToward(unit, target.x, target.y, dt);
       } else {
-        _tryAttack(unit, target);
+        _tryAttack(unit, dt, target);
       }
     }
     _separate();
@@ -220,6 +227,7 @@ class BattleSim {
     queue[team].add(played);
     if (card.kind == CardKind.spell) {
       _heal(team, x, y, card.heal.toDouble(), card.radius);
+      _cue('dew');
     } else {
       _spawnCard(card, team, x, y);
     }
@@ -243,7 +251,7 @@ class BattleSim {
     String over = '';
     final end = outcome;
     if (end != null) over = end.draw ? 'draw' : (end.winner == 0 ? 'a' : 'b');
-    return {
+    final snap = {
       't': time,
       'over': over,
       'pKing': kingOf(0).hp,
@@ -261,9 +269,21 @@ class BattleSim {
               'hp': unit.hp,
               'max': unit.maxHp,
               'b': unit.building,
+              'id': unit.id,
+              'face': unit.face,
+              'atk': unit.attackT,
+              'mv': unit.moving,
+              'ab': unit.ability.index,
             },
       ],
+      'pFace': kingOf(0).face,
+      'pAtk': kingOf(0).attackT,
+      'eFace': kingOf(1).face,
+      'eAtk': kingOf(1).attackT,
+      'snd': List<String>.from(netSounds),
     };
+    netSounds.clear();
+    return snap;
   }
 
   void _addKing(int team, double y) {
@@ -285,6 +305,7 @@ class BattleSim {
         king: true,
       ),
     );
+    units.last.face = team == 0 ? -math.pi / 2 : math.pi / 2;
   }
 
   void _spawnCard(ArenaCard card, int team, double x, double y) {
@@ -307,6 +328,7 @@ class BattleSim {
         spawner: card.kind == CardKind.spawner,
       ),
     );
+    units.last.face = team == 0 ? -math.pi / 2 : math.pi / 2;
   }
 
   void _spawnChild(BattleUnit spawner) {
@@ -334,7 +356,9 @@ class BattleSim {
         parentId: spawner.id,
       ),
     );
+    units.last.face = spawner.face;
     spawner.attackCd = spawner.hit;
+    _cue(spawner.sprite);
   }
 
   void _heal(int team, double x, double y, double amount, double radius) {
@@ -392,6 +416,26 @@ class BattleSim {
     final step = math.min(dist, speed * dt);
     unit.x = (unit.x + dx / dist * step).clamp(6, 94);
     unit.y = (unit.y + dy / dist * step).clamp(6, 94);
+    unit.moving = true;
+    _aim(unit, tx, ty, dt);
+  }
+
+  void _aim(BattleUnit unit, double tx, double ty, double dt) {
+    final want = math.atan2(ty - unit.y, tx - unit.x);
+    var delta = want - unit.face;
+    while (delta > math.pi) {
+      delta -= math.pi * 2;
+    }
+    while (delta < -math.pi) {
+      delta += math.pi * 2;
+    }
+    final step = math.min(delta.abs(), 9 * dt);
+    unit.face += delta.sign * step;
+  }
+
+  void _cue(String id) {
+    if (soundCues.length < 16) soundCues.add(id);
+    if (netSounds.length < 16) netSounds.add(id);
   }
 
   double _speedOf(BattleUnit unit) {
@@ -402,17 +446,21 @@ class BattleSim {
     return speed;
   }
 
-  void _tryAttack(BattleUnit unit, [BattleUnit? locked]) {
-    if (!unit.alive || unit.attackCd > 0 || unit.damage <= 0) return;
+  void _tryAttack(BattleUnit unit, double dt, [BattleUnit? locked]) {
+    if (!unit.alive || unit.damage <= 0) return;
     final target = locked ?? _acquire(unit);
     if (target == null || !target.alive) return;
     final reach = unit.range + (target.king ? 2.2 : 1.6);
     if (_dist(unit, target) > reach) return;
+    _aim(unit, target.x, target.y, dt);
+    if (unit.attackCd > 0) return;
     var interval = unit.hit;
     if (_aura(unit, CardAbility.auraHaste, 5)) interval /= 1.22;
     if (_enemyAura(unit, CardAbility.dissonance, 4.8)) interval *= 1.28;
     unit.attackCd = interval;
     unit.attacks += 1;
+    unit.attackT = 0.34;
+    _cue(unit.sprite);
     var damage = unit.damage;
     if (!unit.opened && unit.ability == CardAbility.lunge) {
       damage *= 1.75;

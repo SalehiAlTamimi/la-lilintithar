@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'arena_audio.dart';
 import 'arena_catalog.dart';
 import 'arena_net.dart';
 import 'arena_store.dart';
@@ -27,15 +28,33 @@ class BattleScreen extends StatefulWidget {
 }
 
 class _Actor {
-  const _Actor(this.sprite, this.x, this.y, this.hp, this.maxHp, this.mine, this.building);
+  const _Actor({
+    required this.sprite,
+    required this.id,
+    required this.x,
+    required this.y,
+    required this.hp,
+    required this.maxHp,
+    required this.mine,
+    required this.building,
+    required this.face,
+    required this.attack,
+    required this.moving,
+    required this.ability,
+  });
 
   final String sprite;
+  final int id;
   final double x;
   final double y;
   final double hp;
   final double maxHp;
   final bool mine;
   final bool building;
+  final double face;
+  final double attack;
+  final bool moving;
+  final CardAbility ability;
 }
 
 class _ClientHand {
@@ -73,6 +92,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   double _publishIn = 0;
   Map<String, dynamic>? _remote;
   double _clock = 0;
+  double? _heardAt;
   int? _selected;
   String? _note;
   bool _saved = false;
@@ -119,6 +139,10 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     final sim = _sim;
     if (sim != null && sim.outcome == null) {
       sim.step(dt);
+      for (final id in sim.soundCues) {
+        ArenaAudio.instance.play(id);
+      }
+      sim.soundCues.clear();
       if (widget.seat?.host == true) {
         _publishIn += dt;
         if (_publishIn >= 0.4) {
@@ -162,6 +186,16 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
       final raw = data['snap'];
       if (raw is Map) {
         _remote = Map<String, dynamic>.from(raw);
+        final stamp = (raw['t'] as num?)?.toDouble();
+        if (stamp != null && stamp != _heardAt) {
+          _heardAt = stamp;
+          final sounds = raw['snd'];
+          if (sounds is List) {
+            for (final id in sounds) {
+              ArenaAudio.instance.play(id.toString());
+            }
+          }
+        }
         if (mounted) setState(() {});
         if (_saved) return;
         final over = raw['over'];
@@ -233,10 +267,8 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     Navigator.of(context).popUntil((route) => route.settings.name == '/home' || route.isFirst);
   }
 
-  void _tapField(double viewX, double viewY) {
+  void _tapField(double simX, double simY) {
     if (_ended || _selected == null) return;
-    final simX = viewX;
-    final simY = _flip ? 100 - viewY : viewY;
     final sim = _sim;
     if (sim != null) {
       final error = sim.deploy(0, _selected!, simX, simY);
@@ -319,17 +351,40 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     var bottomRing = arenaRingHp;
     var topKing = arenaKingHp;
     var topRing = arenaRingHp;
+    var bottomFace = -math.pi / 2;
+    var topFace = math.pi / 2;
+    var bottomAtk = 0.0;
+    var topAtk = 0.0;
     final shots = <Offset>[];
     final pings = <BattlePing>[];
     final sim = _sim;
     if (sim != null) {
-      bottomKing = sim.kingOf(0).hp;
+      final mine = sim.kingOf(0);
+      final theirs = sim.kingOf(1);
+      bottomKing = mine.hp;
       bottomRing = sim.ring[0];
-      topKing = sim.kingOf(1).hp;
+      topKing = theirs.hp;
       topRing = sim.ring[1];
+      bottomFace = mine.face;
+      topFace = theirs.face;
+      bottomAtk = mine.attackT;
+      topAtk = theirs.attackT;
       for (final unit in sim.units) {
         if (!unit.alive || unit.king) continue;
-        actors.add(_Actor(unit.sprite, unit.x, unit.y, unit.hp, unit.maxHp, unit.team == 0, unit.building));
+        actors.add(_Actor(
+          sprite: unit.sprite,
+          id: unit.id,
+          x: unit.x,
+          y: unit.y,
+          hp: unit.hp,
+          maxHp: unit.maxHp,
+          mine: unit.team == 0,
+          building: unit.building,
+          face: unit.face,
+          attack: unit.attackT,
+          moving: unit.moving,
+          ability: unit.ability,
+        ));
       }
       for (final shot in sim.shots) {
         shots.add(Offset(shot.x, shot.y));
@@ -340,42 +395,56 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
       topKing = (_remote!['pKing'] as num?)?.toDouble() ?? arenaKingHp;
       bottomRing = (_remote!['eRing'] as num?)?.toDouble() ?? arenaRingHp;
       topRing = (_remote!['pRing'] as num?)?.toDouble() ?? arenaRingHp;
+      bottomFace = -((_remote!['eFace'] as num?)?.toDouble() ?? math.pi / 2);
+      topFace = -((_remote!['pFace'] as num?)?.toDouble() ?? -math.pi / 2);
+      bottomAtk = (_remote!['eAtk'] as num?)?.toDouble() ?? 0;
+      topAtk = (_remote!['pAtk'] as num?)?.toDouble() ?? 0;
       final rawUnits = _remote!['units'];
       if (rawUnits is List) {
         for (final item in rawUnits) {
           if (item is! Map) continue;
           final y = (item['y'] as num?)?.toDouble() ?? 50;
+          final abilityIndex = ((item['ab'] as num?)?.toInt() ?? 0).clamp(0, CardAbility.values.length - 1);
           actors.add(_Actor(
-            (item['card'] as String?) ?? 'rino',
-            (item['x'] as num?)?.toDouble() ?? 50,
-            100 - y,
-            (item['hp'] as num?)?.toDouble() ?? 1,
-            (item['max'] as num?)?.toDouble() ?? 1,
-            item['team'] == 1,
-            item['b'] == true,
+            sprite: (item['card'] as String?) ?? 'rino',
+            id: (item['id'] as num?)?.toInt() ?? 0,
+            x: (item['x'] as num?)?.toDouble() ?? 50,
+            y: 100 - y,
+            hp: (item['hp'] as num?)?.toDouble() ?? 1,
+            maxHp: (item['max'] as num?)?.toDouble() ?? 1,
+            mine: item['team'] == 1,
+            building: item['b'] == true,
+            face: -((item['face'] as num?)?.toDouble() ?? 0),
+            attack: (item['atk'] as num?)?.toDouble() ?? 0,
+            moving: item['mv'] == true,
+            ability: CardAbility.values[abilityIndex],
           ));
         }
       }
     }
     actors.sort((a, b) => a.y.compareTo(b.y));
+    final clock = sim?.time ?? _clock;
     return LayoutBuilder(
       builder: (context, constraints) {
-        Offset at(double x, double y) => Offset(x / 100 * constraints.maxWidth, y / 100 * constraints.maxHeight);
+        final field = Size(constraints.maxWidth, constraints.maxHeight);
+        Offset at(double x, double y) => Offset(x / 100 * field.width, plazaPercent(y) / 100 * field.height);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (details) {
-            _tapField(details.localPosition.dx / constraints.maxWidth * 100, details.localPosition.dy / constraints.maxHeight * 100);
+            final px = details.localPosition.dx / field.width * 100;
+            final py = details.localPosition.dy / field.height * 100;
+            final logical = logicalFromPlaza(py);
+            _tapField(px, _flip ? 100 - logical : logical);
           },
           child: SizedBox(
             width: constraints.maxWidth,
             height: constraints.maxHeight,
             child: Stack(
             children: [
-              Positioned.fill(child: Image.asset('assets/arena/plaza.png', fit: BoxFit.cover)),
-              Positioned(left: 0, right: 0, top: constraints.maxHeight / 2, bottom: 0, child: const IgnorePointer(child: ColoredBox(color: Color(0x1400C88A)))),
-              _king(at(50, 10), topKing, topRing, false),
-              _king(at(50, 90), bottomKing, bottomRing, true),
-              for (final actor in actors) _unit(at(actor.x, actor.y), actor),
+              Positioned.fill(child: Image.asset('assets/arena/plaza.png', fit: BoxFit.fill)),
+              _king(at(50, 10), topKing, topRing, false, topFace, topAtk, field),
+              _king(at(50, 90), bottomKing, bottomRing, true, bottomFace, bottomAtk, field),
+              for (final actor in actors) _unit(at(actor.x, actor.y), actor, field, clock),
               for (final shot in shots)
                 Positioned(
                   left: at(shot.dx, shot.dy).dx - 5,
@@ -407,40 +476,81 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     );
   }
 
-  Widget _king(Offset at, double hp, double ring, bool mine) {
+  Widget _king(Offset at, double hp, double ring, bool mine, double face, double attackT, Size field) {
     final ringFrac = (ring / arenaRingHp).clamp(0.0, 1.0);
+    final wall = field.width * 0.50;
+    final figure = field.width * 0.28;
+    final attack = (attackT / 0.34).clamp(0.0, 1.0);
+    final aim = screenFace(face, field);
     return Positioned(
-      left: at.dx - 62,
-      top: at.dy - 58,
-      width: 124,
-      height: 116,
+      left: at.dx - wall / 2,
+      top: at.dy - wall * 0.58,
+      width: wall,
+      height: wall,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          CustomPaint(size: const Size(124, 90), painter: _RingPainter(ringFrac)),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _bars(hp / arenaKingHp, ringFrac, mine),
-              Image.asset('assets/arena/king.png', width: 62, height: 78, fit: BoxFit.contain),
-            ],
+          Opacity(
+            opacity: 0.18 + 0.82 * ringFrac,
+            child: Image.asset('assets/arena/stone.png', width: wall, height: wall, fit: BoxFit.contain),
           ),
+          Transform.translate(
+            offset: Offset(math.cos(aim) * attack * 7, math.sin(aim) * attack * 7),
+            child: Transform.rotate(
+              angle: aim,
+              child: Image.asset('assets/arena/king.png', width: figure, height: figure, fit: BoxFit.contain),
+            ),
+          ),
+          Positioned(top: 4, child: _bars(hp / arenaKingHp, ringFrac, mine)),
         ],
       ),
     );
   }
 
-  Widget _unit(Offset at, _Actor actor) {
-    final width = actor.sprite == 'swallow' || actor.sprite == 'paper' ? 36.0 : (actor.building ? 64.0 : 52.0);
+  Widget _unit(Offset at, _Actor actor, Size field, double clock) {
+    final mini = actor.sprite == 'swallow' || actor.sprite == 'paper';
+    final width = mini ? 54.0 : (actor.building ? 86.0 : 78.0);
+    final aim = screenFace(actor.face, field);
+    final heading = actor.sprite == 'swallow' ? aim + math.pi : aim;
+    final step = actor.moving ? math.sin(clock * 14 + actor.id) : 0.0;
+    final attack = (actor.attack / 0.34).clamp(0.0, 1.0);
+    final lunge = attack * (mini ? 10 : 16);
+    final sx = 1 + step * 0.08 - attack * 0.1;
+    final sy = 1 - step * 0.08 + attack * 0.12;
     return Positioned(
-      left: at.dx - width / 2,
-      top: at.dy - width,
+      left: at.dx - width / 2 + math.cos(aim) * lunge,
+      top: at.dy - width * 0.78 + step * 5 + math.sin(aim) * lunge,
       width: width,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      height: width + 16,
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        clipBehavior: Clip.none,
         children: [
-          _bars(actor.maxHp == 0 ? 0 : actor.hp / actor.maxHp, null, actor.mine),
-          Image.asset('assets/arena/${actor.sprite}.png', width: width, height: width * 1.15, fit: BoxFit.contain),
+          Positioned(
+            bottom: 0,
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.diagonal3Values(1 + step.abs() * 0.35, 1, 1),
+              child: Container(
+                width: width * 0.38,
+                height: 7,
+                decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+          ),
+          Transform.rotate(
+            angle: heading,
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.diagonal3Values(sx, sy, 1),
+              child: Image.asset('assets/arena/${actor.sprite}.png', width: width, height: width, fit: BoxFit.contain),
+            ),
+          ),
+          if (attack > 0.04)
+            IgnorePointer(
+              child: CustomPaint(size: Size(width, width), painter: _FlourishPainter(actor.ability, attack, aim)),
+            ),
+          Positioned(top: 0, child: _bars(actor.maxHp == 0 ? 0 : actor.hp / actor.maxHp, null, actor.mine)),
         ],
       ),
     );
@@ -584,29 +694,46 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.fraction);
+const _kingTop = 280 / 1920 * 100;
+const _kingBot = 1536 / 1920 * 100;
 
-  final double fraction;
+/// Maps a battle coordinate (10 = far king, 90 = near king) onto the plaza pads.
+double plazaPercent(double logicalY) => _kingTop + (logicalY - 10) / 80 * (_kingBot - _kingTop);
+
+double logicalFromPlaza(double percent) => 10 + (percent - _kingTop) / (_kingBot - _kingTop) * 80;
+
+double screenFace(double simFace, Size field) {
+  final dx = math.cos(simFace) * (field.width / 100);
+  final dy = math.sin(simFace) * (field.height * ((_kingBot - _kingTop) / 100) / 80);
+  return math.atan2(dy, dx);
+}
+
+class _FlourishPainter extends CustomPainter {
+  _FlourishPainter(this.ability, this.amount, this.aim);
+
+  final CardAbility ability;
+  final double amount;
+  final double aim;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final alive = (fraction * 10).ceil();
+    final color = switch (ability) {
+      CardAbility.burn => const Color(0xFFFF8A3D),
+      CardAbility.slow || CardAbility.root || CardAbility.bowSlow => const Color(0xFF8FD4FF),
+      CardAbility.splash || CardAbility.slam || CardAbility.star || CardAbility.cannonSplash => const Color(0xFFFFD56A),
+      CardAbility.heal => const Color(0xFF7DDE9A),
+      _ => const Color(0xFFFFF6E4),
+    };
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.35 + 0.55 * amount)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
     final center = Offset(size.width / 2, size.height / 2);
-    for (var i = 0; i < 10; i++) {
-      if (i >= alive) continue;
-      final angle = -math.pi / 2 + i * math.pi * 2 / 10;
-      final point = Offset(center.dx + math.cos(angle) * size.width * 0.38, center.dy + math.sin(angle) * size.height * 0.36);
-      final rect = Rect.fromCenter(center: point, width: 18, height: 14);
-      canvas.drawOval(rect.shift(const Offset(1, 2)), Paint()..color = const Color(0xFF6E655C));
-      canvas.drawOval(rect, Paint()..color = const Color(0xFFC8BBA8));
-      canvas.drawOval(rect.deflate(3), Paint()..color = const Color(0xFFE7DCCA));
-      if (fraction < 0.55) {
-        canvas.drawLine(rect.centerLeft, rect.bottomRight, Paint()..color = const Color(0xFF6E655C)..strokeWidth = 1);
-      }
-    }
+    canvas.drawArc(Rect.fromCircle(center: center, radius: size.width * 0.34), aim - 0.9, 1.8 * amount, false, paint);
+    canvas.drawLine(center, center + Offset(math.cos(aim), math.sin(aim)) * size.width * 0.42 * amount, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) => oldDelegate.fraction != fraction;
+  bool shouldRepaint(covariant _FlourishPainter oldDelegate) => oldDelegate.amount != amount || oldDelegate.aim != aim;
 }
