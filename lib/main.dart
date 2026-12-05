@@ -18,6 +18,7 @@ import 'screens/home_screen.dart';
 import 'screens/places_screens.dart';
 import 'screens/wait_screen.dart';
 import 'screens/waiting_branch_screens.dart';
+import 'game/arena_screen.dart';
 import 'screens/waiting_screen.dart';
 import 'ui/wallpaper_frame.dart';
 
@@ -86,7 +87,7 @@ Widget _guard(String name, Widget page) {
 bool _wallpaperRoute(String name) {
   if (name.isEmpty || name == AppRoutes.home || name == AppRoutes.splash) return false;
   if (name == AppRoutes.login || name == AppRoutes.register || name == AppRoutes.company || name == AppRoutes.signIn || name == AppRoutes.verifyEmail) return false;
-  if (name.startsWith('/intro/') || name.startsWith('/fastest') || name.startsWith(AppRoutes.telecom)) return false;
+  if (name.startsWith('/intro/') || name.startsWith('/fastest') || name.startsWith(AppRoutes.telecom) || name == AppRoutes.arena) return false;
   return true;
 }
 
@@ -144,6 +145,7 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     return _screen(settings, LogoIntroScreen(step: step.clamp(0, LogoIntroScreen.taglines.length - 1)));
   }
   final page = switch (name) {
+    AppRoutes.arena => const ArenaScreen(),
     AppRoutes.splash => const SplashScreen(),
     AppRoutes.login => const LoginScreen(),
     AppRoutes.register => const RegisterScreen(),

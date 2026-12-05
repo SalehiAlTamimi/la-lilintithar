@@ -1,4 +1,5 @@
 class AppRoutes {
+  static const arena = '/arena';
   static const splash = '/';
   static const login = '/login';
   static const register = '/register';
