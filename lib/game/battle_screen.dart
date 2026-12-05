@@ -368,24 +368,51 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
+          backgroundColor: const Color(0xFF07060F),
           body: SafeArea(
-            child: Column(
-              children: [
-                ArenaHud(
-                  streak: widget.profile.winStreak,
-                  nickname: widget.profile.nickname,
-                  center: '${arenaDigits(minutes)}:${arenaDigits(seconds).padLeft(2, '٠')}',
-                  onExit: _leave,
-                ),
-                Text(widget.seat == null ? 'ضد حارس الساحة' : 'ضد $opponent', style: arenaText(size: 13, color: ArenaColors.gold)),
-                Expanded(child: _field()),
-                if (_note != null) Text(_note!, style: arenaText(size: 13, color: ArenaColors.crimson)),
-                _kiBar(),
-                SizedBox(height: 112, child: _handRow()),
-                const SizedBox(height: 6),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) => Center(child: _phoneFrame(constraints, opponent, minutes, seconds)),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Portrait phone column. Wide windows letterbox it; a real phone fills the screen.
+  Widget _phoneFrame(BoxConstraints constraints, String opponent, int minutes, int seconds) {
+    const maxWidth = 430.0;
+    final size = constraints.biggest;
+    late final double width;
+    late final double height;
+    if (size.width <= maxWidth) {
+      width = size.width;
+      height = size.height;
+    } else {
+      height = math.min(size.height, maxWidth * 19.5 / 9);
+      width = math.min(maxWidth, height * 9 / 19.5);
+    }
+    return SizedBox(
+      key: const Key('battle-phone'),
+      width: width,
+      height: height,
+      child: ColoredBox(
+        color: ArenaColors.night,
+        child: Column(
+          children: [
+            ArenaHud(
+              streak: widget.profile.winStreak,
+              nickname: widget.profile.nickname,
+              center: '${arenaDigits(minutes)}:${arenaDigits(seconds).padLeft(2, '٠')}',
+              onExit: _leave,
+            ),
+            Text(widget.seat == null ? 'ضد حارس الساحة' : 'ضد $opponent', style: arenaText(size: 13, color: ArenaColors.gold)),
+            Expanded(child: _field()),
+            if (_note != null) Text(_note!, style: arenaText(size: 13, color: ArenaColors.crimson)),
+            _kiBar(),
+            SizedBox(height: 118, child: _handRow()),
+            const SizedBox(height: 6),
+          ],
         ),
       ),
     );
@@ -780,57 +807,87 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     final ids = _sim?.hand[0] ?? _hand?.hand ?? const <String>[];
     final next = _sim?.queue[0].firstOrNull ?? _hand?.queue.firstOrNull;
     final ki = _sim?.ki[0] ?? _hand?.ki ?? 0;
-    return ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      children: [
-        for (var i = 0; i < ids.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: MouseRegion(
-              onEnter: (_) => setState(() => _hover = i),
-              onExit: (_) => setState(() => _hover = null),
-              child: AnimatedSlide(
-                duration: const Duration(milliseconds: 140),
-                offset: Offset(0, _hover == i || _selected == i ? -0.12 : 0),
-                child: Draggable<int>(
-                  data: i,
-                  feedback: Material(
-                    color: Colors.transparent,
-                    child: Transform.scale(scale: 1.08, child: ArenaCardFace(card: arenaCard(ids[i]), compact: true)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < 4; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  switchInCurve: Curves.easeOutBack,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [...previous, ?current],
                   ),
-                  childWhenDragging: Opacity(opacity: 0.35, child: ArenaCardFace(card: arenaCard(ids[i]), compact: true)),
-                  child: ArenaCardFace(
-                    card: arenaCard(ids[i]),
-                    compact: true,
-                    selected: _selected == i,
-                    dim: ki < arenaCard(ids[i]).ki,
-                    onTap: () {
-                      if (_ended) {
-                        openArenaCard(context, arenaCard(ids[i]));
-                        return;
-                      }
-                      setState(() => _selected = _selected == i ? null : i);
-                    },
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, alignment: Alignment.bottomCenter, child: child),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey(i < ids.length ? 'slot-$i-${ids[i]}' : 'slot-$i-empty'),
+                    child: i < ids.length ? _handSlot(i, ids[i], ki) : const SizedBox.shrink(),
                   ),
                 ),
               ),
             ),
+          SizedBox(
+            width: 52,
+            child: next == null
+                ? const SizedBox.shrink()
+                : Opacity(
+                    opacity: 0.72,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text('التالية', style: arenaText(size: 10)),
+                        const SizedBox(height: 2),
+                        Image.asset(arenaCard(next).asset, width: 40, height: 48, fit: BoxFit.contain),
+                      ],
+                    ),
+                  ),
           ),
-        if (next != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 8, top: 18),
-            child: Opacity(
-              opacity: 0.7,
-              child: Column(
-                children: [
-                  Text('التالية', style: arenaText(size: 11)),
-                  Image.asset(arenaCard(next).asset, width: 42, height: 52, fit: BoxFit.contain),
-                ],
-              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _handSlot(int index, String id, double ki) {
+    final lifted = _hover == index || _selected == index;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = index),
+      onExit: (_) => setState(() => _hover = null),
+      child: Transform.translate(
+        offset: Offset(0, lifted ? -8 : 0),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.bottomCenter,
+          child: Draggable<int>(
+            data: index,
+            feedback: Material(
+              color: Colors.transparent,
+              child: Transform.scale(scale: 1.08, child: ArenaCardFace(card: arenaCard(id), compact: true)),
+            ),
+            childWhenDragging: Opacity(opacity: 0.35, child: ArenaCardFace(card: arenaCard(id), compact: true)),
+            child: ArenaCardFace(
+              card: arenaCard(id),
+              compact: true,
+              selected: _selected == index,
+              dim: ki < arenaCard(id).ki,
+              onTap: () {
+                if (_ended) {
+                  openArenaCard(context, arenaCard(id));
+                  return;
+                }
+                setState(() => _selected = _selected == index ? null : index);
+              },
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 
