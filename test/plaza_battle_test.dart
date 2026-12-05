@@ -3,6 +3,7 @@ import 'package:la_lilintithar/game/arena_catalog.dart';
 import 'package:la_lilintithar/game/arena_screen.dart';
 import 'package:la_lilintithar/game/arena_widgets.dart';
 import 'package:la_lilintithar/game/arena_store.dart';
+import 'package:la_lilintithar/game/battle_screen.dart';
 import 'package:la_lilintithar/game/battle_sim.dart';
 import 'package:la_lilintithar/routes.dart';
 import 'package:la_lilintithar/screens/home_screen.dart';
@@ -136,5 +137,33 @@ void main() {
     expect(find.text('وش تبي تشوف اليوم؟'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('battle column stays phone-width on wide and narrow windows', (tester) async {
+    final repo = ArenaRepository.shared;
+    expect(await repo.create('Ryu1'), isNull);
+    Future<void> check(Size surface, double maxWidth) async {
+      await tester.binding.setSurfaceSize(surface);
+      await tester.pumpWidget(MaterialApp(home: BattleScreen(profile: repo.memory!, seat: null)));
+      await tester.pump();
+      final frame = tester.getRect(find.byKey(const Key('battle-phone')));
+      expect(frame.width, lessThanOrEqualTo(maxWidth + 0.1));
+      expect(frame.width, lessThan(surface.width + 0.1));
+      expect(frame.center.dx, closeTo(surface.width / 2, 1));
+      final hand = tester.getRect(find.text('التالية'));
+      expect(hand.left, greaterThanOrEqualTo(frame.left - 1));
+      expect(hand.right, lessThanOrEqualTo(frame.right + 1));
+      expect(find.text('هارو'), findsOneWidget);
+      expect(find.text('رينو'), findsOneWidget);
+      expect(find.text('ميرا'), findsOneWidget);
+      expect(find.text('سورا'), findsOneWidget);
+    }
+
+    await check(const Size(1400, 800), 430);
+    await check(const Size(375, 667), 375);
+    await check(const Size(430, 932), 430);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    addTearDown(() => tester.binding.setSurfaceSize(null));
   });
 }
