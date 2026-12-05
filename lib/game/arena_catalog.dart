@@ -79,9 +79,12 @@ const double arenaKingHp = 2400;
 const double arenaRingHp = 1400;
 const double arenaHealRadius = 9;
 const int arenaHealAmount = 260;
-const int arenaWinCoins = 60;
-const int arenaDailyCoins = 100;
-const int arenaStartCoins = 160;
+/// Income and prices live here. A win is the main income. The daily gift is
+/// half a win. The cheapest shop card costs four wins; the strongest costs eight.
+/// Exclusives are not sold.
+const int arenaWinCoins = 80;
+const int arenaDailyCoins = 40;
+const int arenaStartCoins = 80;
 const int arenaDeckSize = 10;
 
 const arenaMottos = <String>[
@@ -185,7 +188,7 @@ const arenaCards = <ArenaCard>[
     speed: 7.4,
     range: 8,
     hit: 1.1,
-    price: 100,
+    price: 360,
   ),
   ArenaCard(
     id: 'haru',
@@ -234,7 +237,7 @@ const arenaCards = <ArenaCard>[
     speed: 5.4,
     range: 2.8,
     hit: 1.45,
-    price: 220,
+    price: 640,
   ),
   ArenaCard(
     id: 'aoi',
@@ -251,7 +254,7 @@ const arenaCards = <ArenaCard>[
     speed: 7.1,
     range: 7.6,
     hit: 1.15,
-    price: 140,
+    price: 480,
   ),
   ArenaCard(
     id: 'shin',
@@ -300,7 +303,7 @@ const arenaCards = <ArenaCard>[
     speed: 8.8,
     range: 2.6,
     hit: 0.85,
-    price: 160,
+    price: 560,
   ),
   ArenaCard(
     id: 'nari',
@@ -317,7 +320,7 @@ const arenaCards = <ArenaCard>[
     speed: 7.6,
     range: 7,
     hit: 1.15,
-    price: 160,
+    price: 560,
   ),
   ArenaCard(
     id: 'toka',
@@ -334,7 +337,7 @@ const arenaCards = <ArenaCard>[
     speed: 6.6,
     range: 2.8,
     hit: 1.2,
-    price: 120,
+    price: 400,
   ),
   ArenaCard(
     id: 'kumo',
@@ -351,7 +354,7 @@ const arenaCards = <ArenaCard>[
     speed: 6.2,
     range: 2.6,
     hit: 1.15,
-    price: 130,
+    price: 400,
   ),
   ArenaCard(
     id: 'ren',
@@ -368,7 +371,7 @@ const arenaCards = <ArenaCard>[
     speed: 7.2,
     range: 8,
     hit: 1.25,
-    price: 90,
+    price: 320,
   ),
   ArenaCard(
     id: 'mio',
@@ -385,7 +388,7 @@ const arenaCards = <ArenaCard>[
     speed: 6.4,
     range: 13.5,
     hit: 1.3,
-    price: 150,
+    price: 480,
   ),
   ArenaCard(
     id: 'yoru',
@@ -452,7 +455,7 @@ const arenaCards = <ArenaCard>[
     speed: 0,
     range: 8.5,
     hit: 1.5,
-    price: 180,
+    price: 640,
   ),
   ArenaCard(
     id: 'nest',
@@ -485,7 +488,7 @@ const arenaCards = <ArenaCard>[
     speed: 0,
     range: 0,
     hit: 3.4,
-    price: 170,
+    price: 560,
   ),
   ArenaCard(
     id: 'dew',

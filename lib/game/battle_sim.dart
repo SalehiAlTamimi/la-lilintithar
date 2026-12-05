@@ -50,6 +50,7 @@ class BattleUnit {
   double attackCd = 0;
   double face = 0;
   double attackT = 0;
+  double born = 0;
   bool moving = false;
   double slowT = 0;
   double rootT = 0;
@@ -274,6 +275,7 @@ class BattleSim {
               'atk': unit.attackT,
               'mv': unit.moving,
               'ab': unit.ability.index,
+              'born': unit.born,
             },
       ],
       'pFace': kingOf(0).face,
@@ -306,6 +308,7 @@ class BattleSim {
       ),
     );
     units.last.face = team == 0 ? -math.pi / 2 : math.pi / 2;
+    units.last.born = time;
   }
 
   void _spawnCard(ArenaCard card, int team, double x, double y) {
@@ -329,6 +332,8 @@ class BattleSim {
       ),
     );
     units.last.face = team == 0 ? -math.pi / 2 : math.pi / 2;
+    units.last.born = time;
+    _cue('deploy');
   }
 
   void _spawnChild(BattleUnit spawner) {
@@ -357,6 +362,7 @@ class BattleSim {
       ),
     );
     units.last.face = spawner.face;
+    units.last.born = time;
     spawner.attackCd = spawner.hit;
     _cue(spawner.sprite);
   }
@@ -506,6 +512,7 @@ class BattleSim {
       return;
     }
     if (unit.king && kingBonus) damage *= 1.5;
+    if (unit.king && damage >= 40) _cue('hit');
     unit.hp -= damage;
     if (unit.hp <= 0) {
       unit.hp = 0;

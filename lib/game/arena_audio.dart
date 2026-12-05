@@ -30,7 +30,8 @@ class ArenaAudio {
     try {
       _opening ??= _soloud.init(lowLatency: true);
       await _opening;
-      final clip = _clips[id] ??= await _soloud.loadAsset('assets/arena/sfx/$id.ogg');
+      final path = id == 'deploy' || id == 'hit' ? 'assets/arena/sfx/$id.wav' : 'assets/arena/sfx/$id.ogg';
+      final clip = _clips[id] ??= await _soloud.loadAsset(path);
       _soloud.play(clip, volume: 0.55);
       await Future<void>.delayed(const Duration(milliseconds: 420));
     } catch (_) {

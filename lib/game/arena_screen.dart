@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'arena_catalog.dart';
@@ -185,189 +187,105 @@ class _ArenaScreenState extends State<ArenaScreen> {
     );
   }
 
+  Widget _deckCard(ArenaCard card, {String? badge, required String drag, VoidCallback? onTap}) {
+    return Draggable<String>(
+      data: drag,
+      feedback: Material(color: Colors.transparent, child: ArenaCardFace(card: card, compact: true)),
+      childWhenDragging: Opacity(opacity: 0.35, child: ArenaCardFace(card: card, compact: true, badge: badge)),
+      child: ArenaCardFace(card: card, compact: true, badge: badge, onTap: onTap),
+    );
+  }
+
+  Widget _deckSlot(ArenaProfile profile, int index) {
+    final id = profile.deck[index];
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (_) => true,
+      onAcceptWithDetails: (details) => _placeDeck(profile, index, details.data),
+      builder: (context, candidates, _) {
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: candidates.isEmpty ? Colors.transparent : ArenaColors.ki, width: 2),
+          ),
+          child: _deckCard(
+            arenaCard(id),
+            drag: 'slot:$index',
+            onTap: () => openArenaCard(context, arenaCard(id)),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _placeDeck(ArenaProfile profile, int slot, String data) async {
+    final next = List<String>.from(profile.deck);
+    if (data.startsWith('slot:')) {
+      final from = int.parse(data.substring(5));
+      if (from == slot || from < 0 || from >= next.length) return;
+      final hold = next[slot];
+      next[slot] = next[from];
+      next[from] = hold;
+    } else if (data.startsWith('card:')) {
+      final id = data.substring(5);
+      if (!arenaById.containsKey(id) || profile.countOf(id) < 1) return;
+      final from = next.indexOf(id);
+      if (from == slot) return;
+      if (from >= 0) {
+        final hold = next[slot];
+        next[slot] = id;
+        next[from] = hold;
+      } else {
+        next[slot] = id;
+      }
+    } else {
+      return;
+    }
+    if (next.toSet().length != arenaDeckSize) return;
+    await _act(() => _repo.saveDeck(profile, next));
+  }
+
   Widget _deck(ArenaProfile profile) {
-    final deck = profile.deck;
     final owned = arenaCards.where((card) => profile.countOf(card.id) > 0).toList();
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
         Text('عشر بطاقات', style: arenaText(size: 18, color: ArenaColors.gold)),
+        const SizedBox(height: 4),
+        Text('اسحب بطاقة إلى خانة لتبديلها، أو اسحب الخانات لترتيبها. اضغط للقصة.', style: arenaText(size: 13, weight: FontWeight.w500)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: [
-            for (var i = 0; i < arenaDeckSize; i++)
-              deck.length > i
-                  ? ArenaCardFace(
-                      card: arenaCard(deck[i]),
-                      compact: true,
-                      onTap: () => openArenaCard(context, arenaCard(deck[i])),
-                    )
-                  : const SizedBox(width: 74, height: 110),
-          ],
+          children: [for (var i = 0; i < profile.deck.length && i < arenaDeckSize; i++) _deckSlot(profile, i)],
         ),
-        const SizedBox(height: 8),
-        Text('اضغط بطاقة مملوكة لتبديلها مع أول خانة، أو اضغط الاسم لرؤية الحكاية.', style: arenaText(size: 13, weight: FontWeight.w500)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [
             for (final card in owned)
-              ArenaCardFace(
-                card: card,
-                compact: true,
-                badge: deck.contains(card.id) ? 'في المجموعة' : null,
-                onTap: () async {
-                  final action = await showModalBottomSheet<String>(
-                    context: context,
-                    builder: (context) => Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: SafeArea(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ListTile(title: Text('الحكاية والإحصاء', style: arenaText(color: ArenaColors.ink)), onTap: () => Navigator.pop(context, 'info')),
-                            ListTile(title: Text(deck.contains(card.id) ? 'أخرجها من المجموعة' : 'ضعها في المجموعة', style: arenaText(color: ArenaColors.ink)), onTap: () => Navigator.pop(context, 'deck')),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                  if (!mounted || action == null) return;
-                  if (action == 'info') {
-                    await openArenaCard(context, card);
-                    return;
-                  }
-                  final next = List<String>.from(deck);
-                  if (next.contains(card.id)) {
-                    if (next.length <= arenaDeckSize) {
-                      setState(() => _error = 'المجموعة تبقى عشراً. استبدل لا تحذف.');
-                      return;
-                    }
-                  } else {
-                    final replace = await _pickSlot(next);
-                    if (replace == null || !mounted) return;
-                    next[replace] = card.id;
-                    await _act(() => _repo.saveDeck(profile, next));
-                  }
-                },
+              _deckCard(
+                card,
+                drag: 'card:${card.id}',
+                badge: profile.deck.contains(card.id) ? 'في المجموعة' : null,
+                onTap: () => openArenaCard(context, card),
               ),
           ],
         ),
       ],
-    );
-  }
-
-  Future<int?> _pickSlot(List<String> deck) {
-    return showModalBottomSheet<int>(
-      context: context,
-      builder: (context) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(padding: const EdgeInsets.all(12), child: Text('استبدل أي خانة؟', style: arenaText(color: ArenaColors.ink, size: 18))),
-              for (var i = 0; i < deck.length; i++)
-                ListTile(
-                  title: Text('${arenaDigits(i + 1)} ${arenaCard(deck[i]).nameAr}', style: arenaText(color: ArenaColors.ink)),
-                  onTap: () => Navigator.pop(context, i),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
   Widget _banner(ArenaProfile profile) {
-    final color = arenaBannerColors[profile.bannerColor.clamp(0, arenaBannerColors.length - 1)];
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16), border: Border.all(color: ArenaColors.gold, width: 2)),
-          child: Column(
-            children: [
-              ArenaEmblem(index: profile.bannerEmblem),
-              const SizedBox(height: 8),
-              Directionality(textDirection: TextDirection.ltr, child: Text(profile.nickname, style: arenaText(size: 22))),
-              Text(arenaMottos[profile.bannerMotto.clamp(0, arenaMottos.length - 1)], style: arenaText(size: 16, color: ArenaColors.gold)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text('لون الراية', style: arenaText(size: 16, color: ArenaColors.gold)),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (var i = 0; i < arenaBannerColors.length; i++)
-              GestureDetector(
-                onTap: () => _act(() => _repo.saveBanner(profile, color: i, emblem: profile.bannerEmblem, motto: profile.bannerMotto)),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: arenaBannerColors[i],
-                    shape: BoxShape.circle,
-                    border: Border.all(color: profile.bannerColor == i ? ArenaColors.ki : Colors.white24, width: 2),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text('الشعار', style: arenaText(size: 16, color: ArenaColors.gold)),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (var i = 0; i < 6; i++)
-              GestureDetector(
-                onTap: () => _act(() => _repo.saveBanner(profile, color: profile.bannerColor, emblem: i, motto: profile.bannerMotto)),
-                child: Container(
-                  margin: const EdgeInsets.only(top: 6),
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: profile.bannerEmblem == i ? ArenaColors.ki : Colors.transparent, width: 2),
-                  ),
-                  child: ArenaEmblem(index: i, size: 42),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text('العبارة', style: arenaText(size: 16, color: ArenaColors.gold)),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (var i = 0; i < arenaMottos.length; i++)
-              ChoiceChip(
-                label: Text(arenaMottos[i], style: arenaText(size: 13, color: ArenaColors.ink)),
-                selected: profile.bannerMotto == i,
-                onSelected: (_) => _act(() => _repo.saveBanner(profile, color: profile.bannerColor, emblem: profile.bannerEmblem, motto: i)),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text('آخر الصناديق', style: arenaText(size: 16, color: ArenaColors.gold)),
-        if (_chests.isEmpty) Text('لا صناديق بعد.', style: arenaText(size: 14)),
-        for (final chest in _chests)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              chest.cardId.isEmpty ? '${arenaDigits(chest.coins)} عملة' : '${arenaDigits(chest.coins)} عملة + ${arenaCard(chest.cardId).nameAr}',
-              style: arenaText(size: 14),
-            ),
-          ),
-      ],
+    return _LivingBanner(
+      profile: profile,
+      chests: _chests,
+      onBanner: (color, emblem, motto) => _act(() => _repo.saveBanner(profile, color: color, emblem: emblem, motto: motto)),
     );
   }
+
 
   Widget _shop(ArenaProfile profile) {
     final today = arenaDayKey(DateTime.now().toUtc());
@@ -382,7 +300,7 @@ class _ArenaScreenState extends State<ArenaScreen> {
           child: Column(
             children: [
               Text('المكافأة اليومية', style: arenaText(size: 18, color: ArenaColors.gold)),
-              Text(claimed ? 'استلمتها اليوم. تعود غداً بتوقيت عالمي.' : '${arenaDigits(arenaDailyCoins)} عملة مرة كل يوم.', textAlign: TextAlign.center, style: arenaText(size: 14)),
+              Text(claimed ? 'استلمتها اليوم. تعود غداً بتوقيت عالمي.' : '${arenaDigits(arenaDailyCoins)} عملة، جزء صغير من ثمن بطاقة. النصر هو مصدر العملات.', textAlign: TextAlign.center, style: arenaText(size: 14)),
               const SizedBox(height: 6),
               FilledButton(
                 onPressed: claimed || _busy ? null : () => _act(() => _repo.claimDaily(profile)),
@@ -436,4 +354,166 @@ class _ArenaScreenState extends State<ArenaScreen> {
       ],
     );
   }
+}
+
+class _LivingBanner extends StatefulWidget {
+  const _LivingBanner({required this.profile, required this.chests, required this.onBanner});
+
+  final ArenaProfile profile;
+  final List<ChestRecord> chests;
+  final void Function(int color, int emblem, int motto) onBanner;
+
+  @override
+  State<_LivingBanner> createState() => _LivingBannerState();
+}
+
+class _LivingBannerState extends State<_LivingBanner> with SingleTickerProviderStateMixin {
+  late final AnimationController _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))..repeat();
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final color = arenaBannerColors[profile.bannerColor.clamp(0, arenaBannerColors.length - 1)];
+    return AnimatedBuilder(
+      animation: _wave,
+      builder: (context, _) {
+        final t = _wave.value;
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 360),
+              height: 168,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: ArenaColors.gold, width: 2),
+                gradient: LinearGradient(
+                  begin: Alignment(-1 + t * 2, -1),
+                  end: Alignment(1, 1),
+                  colors: [color, Color.lerp(color, Colors.white, 0.18)!, color.withValues(alpha: 0.85)],
+                ),
+                boxShadow: [BoxShadow(color: ArenaColors.gold.withValues(alpha: 0.25 + 0.2 * math.sin(t * math.pi * 2)), blurRadius: 16)],
+              ),
+              child: CustomPaint(
+                painter: _ClothPainter(t),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: Offset(0, math.sin(t * math.pi * 2) * 3),
+                      child: ArenaEmblem(index: profile.bannerEmblem, size: 62),
+                    ),
+                    const SizedBox(height: 6),
+                    Directionality(textDirection: TextDirection.ltr, child: Text(profile.nickname, style: arenaText(size: 22))),
+                    Text(arenaMottos[profile.bannerMotto.clamp(0, arenaMottos.length - 1)], style: arenaText(size: 16, color: ArenaColors.gold)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text('لون الراية', style: arenaText(size: 16, color: ArenaColors.gold)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (var i = 0; i < arenaBannerColors.length; i++)
+                  GestureDetector(
+                    onTap: () => widget.onBanner(i, profile.bannerEmblem, profile.bannerMotto),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      width: profile.bannerColor == i ? 42 : 32,
+                      height: profile.bannerColor == i ? 42 : 32,
+                      decoration: BoxDecoration(
+                        color: arenaBannerColors[i],
+                        shape: BoxShape.circle,
+                        border: Border.all(color: profile.bannerColor == i ? ArenaColors.ki : Colors.white24, width: 2),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('الشعار', style: arenaText(size: 16, color: ArenaColors.gold)),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (var i = 0; i < 6; i++)
+                  GestureDetector(
+                    onTap: () => widget.onBanner(profile.bannerColor, i, profile.bannerMotto),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      margin: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: profile.bannerEmblem == i ? [BoxShadow(color: ArenaColors.gold.withValues(alpha: 0.45), blurRadius: 10)] : null,
+                        border: Border.all(color: profile.bannerEmblem == i ? ArenaColors.ki : Colors.transparent, width: 2),
+                      ),
+                      child: ArenaEmblem(index: i, size: 42),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('العبارة', style: arenaText(size: 16, color: ArenaColors.gold)),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (var i = 0; i < arenaMottos.length; i++)
+                  ChoiceChip(
+                    label: Text(arenaMottos[i], style: arenaText(size: 13, color: ArenaColors.ink)),
+                    selected: profile.bannerMotto == i,
+                    onSelected: (_) => widget.onBanner(profile.bannerColor, profile.bannerEmblem, i),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text('آخر الصناديق', style: arenaText(size: 16, color: ArenaColors.gold)),
+            if (widget.chests.isEmpty) Text('لا صناديق بعد. النصر يفتح صندوقاً أحمر.', style: arenaText(size: 14)),
+            for (final chest in widget.chests)
+              Container(
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(color: const Color(0xFF3A2030), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFC4334A))),
+                child: Text(
+                  chest.cardId.isEmpty ? '${arenaDigits(chest.coins)} عملة' : '${arenaDigits(chest.coins)} عملة + ${arenaCard(chest.cardId).nameAr}',
+                  style: arenaText(size: 14),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ClothPainter extends CustomPainter {
+  _ClothPainter(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white.withValues(alpha: 0.08)..style = PaintingStyle.stroke..strokeWidth = 2;
+    final path = Path();
+    for (var x = 0.0; x <= size.width; x += 8) {
+      final y = size.height * 0.55 + math.sin((x / size.width + t) * math.pi * 4) * 8;
+      if (x == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClothPainter oldDelegate) => oldDelegate.t != t;
 }

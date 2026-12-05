@@ -82,8 +82,20 @@ class ArenaHud extends StatelessWidget {
             Positioned(
               left: 0,
               right: 0,
-              top: 28,
-              child: Text(center!, textAlign: TextAlign.center, style: arenaText(size: 16)),
+              top: 22,
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC1A1430),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: ArenaColors.gold),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+                    child: Text(center!, textAlign: TextAlign.center, style: arenaText(size: 16, color: ArenaColors.gold)),
+                  ),
+                ),
+              ),
             ),
           Positioned(
             right: 8,

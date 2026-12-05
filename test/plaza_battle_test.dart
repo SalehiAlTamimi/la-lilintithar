@@ -56,18 +56,19 @@ void main() {
     expect(await repo.create('Ryu1'), isNull);
     final profile = repo.memory!;
     expect(profile.coins, arenaStartCoins);
+    expect(arenaStartCoins + arenaDailyCoins, lessThan(arenaCard('ren').price));
     expect(await repo.buy(profile, 'yoru'), isNotNull);
-    expect(await repo.buy(profile, 'ren'), isNull);
-    expect(repo.memory!.coins, arenaStartCoins - 90);
-    expect(repo.memory!.countOf('ren'), 1);
+    expect(await repo.buy(profile, 'ren'), isNotNull);
+    expect(repo.memory!.countOf('ren'), 0);
     expect(await repo.claimDaily(repo.memory!), isNull);
-    expect(repo.memory!.coins, arenaStartCoins - 90 + arenaDailyCoins);
+    expect(repo.memory!.coins, arenaStartCoins + arenaDailyCoins);
     expect(await repo.claimDaily(repo.memory!), isNotNull);
     final before = repo.memory!.winStreak;
     expect(await repo.recordBattle(repo.memory!, win: true, draw: false, cardId: 'yoru'), isNull);
     expect(repo.memory!.winStreak, before + 1);
     expect(repo.memory!.countOf('yoru'), 1);
-    expect(repo.memory!.coins, arenaStartCoins - 90 + arenaDailyCoins + arenaWinCoins);
+    expect(repo.memory!.coins, arenaStartCoins + arenaDailyCoins + arenaWinCoins);
+    expect(repo.memory!.coins, lessThan(arenaCard('ren').price));
   });
 
   testWidgets('leaderboard icon opens the plaza and a battle can start', (tester) async {
