@@ -51,6 +51,20 @@ app.*.map.json
 .tools/
 .firebase/
 
+# Secrets and signing material. Client Firebase config
+# (firebase_options.dart, google-services.json, GoogleService-Info.plist)
+# is public by design and stays tracked.
+.env
+.env.*
+*.pem
+*.p12
+*serviceAccount*.json
+*service-account*.json
+*-firebase-adminsdk-*.json
+**/key.properties
+**/*.keystore
+**/*.jks
+
 # Design scratch and editor state
 .tmp_fig/
 temp/
