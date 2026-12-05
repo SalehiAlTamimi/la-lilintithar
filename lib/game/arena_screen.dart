@@ -188,7 +188,7 @@ class _ArenaScreenState extends State<ArenaScreen> {
   }
 
   Widget _deckCard(ArenaCard card, {String? badge, required String drag, VoidCallback? onTap}) {
-    return LongPressDraggable<String>(
+    return Draggable<String>(
       data: drag,
       feedback: Material(color: Colors.transparent, child: ArenaCardFace(card: card, compact: true)),
       childWhenDragging: Opacity(opacity: 0.35, child: ArenaCardFace(card: card, compact: true, badge: badge)),

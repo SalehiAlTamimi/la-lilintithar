@@ -793,7 +793,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
               child: AnimatedSlide(
                 duration: const Duration(milliseconds: 140),
                 offset: Offset(0, _hover == i || _selected == i ? -0.12 : 0),
-                child: LongPressDraggable<int>(
+                child: Draggable<int>(
                   data: i,
                   feedback: Material(
                     color: Colors.transparent,
