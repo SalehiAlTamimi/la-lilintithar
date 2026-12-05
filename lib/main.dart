@@ -6,6 +6,8 @@ import 'data/catalog.dart';
 import 'data/favorite_store.dart';
 import 'data/wait_place.dart';
 import 'data/wallpaper_store.dart';
+import 'data/widget_nav.dart';
+import 'data/widget_sync.dart';
 import 'firebase_options.dart';
 import 'routes.dart';
 import 'screens/account_screens.dart';
@@ -29,6 +31,7 @@ Future<void> main() async {
   }
   FavoriteStore.instance.ensureLoaded();
   WallpaperStore.instance.ensureLoaded();
+  await WidgetSync.start();
   runApp(const WaitingApp());
 }
 
@@ -38,6 +41,7 @@ class WaitingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: WidgetNav.navigatorKey,
       title: 'لا للإنتظار',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
