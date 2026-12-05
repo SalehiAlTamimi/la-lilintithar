@@ -14,10 +14,193 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
+    function banBlocking(data) {
+      return 'banned' in data
+        && data.banned == true
+        && (
+          !('banUntil' in data)
+          || data.banUntil == null
+          || !(data.banUntil is timestamp)
+          || data.banUntil > request.time
+        );
+    }
+    function accountPath() {
+      return /databases/$(database)/documents/accounts/$(request.auth.uid);
+    }
+    function accountExists() {
+      return exists(accountPath());
+    }
+    function accountData() {
+      return get(accountPath()).data;
+    }
+    function waitNotBanned() {
+      return !accountExists() || !banBlocking(accountData());
+    }
+    function streakFresh(data) {
+      return 'strikeAt' in data
+        && data.strikeAt is timestamp
+        && request.time < data.strikeAt + duration.value(7, 'd')
+        && 'strike' in data
+        && data.strike is int
+        && data.strike > 0;
+    }
+    function nextStreak(data) {
+      return streakFresh(data) ? data.strike + 1 : 1;
+    }
+    function dayKey(value) {
+      return value is string && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function adSlot(slot) {
+      return slot in [
+        'restaurants', 'food-trucks', 'cafes', 'limited-offer',
+        'restaurant-discount', 'cafe-discount', 'truck-discount', 'perfume',
+        'products', 'opening', 'brand', 'perfume-discount'
+      ];
+    }
+    function favoriteNames(names) {
+      return names is list
+        && names.size() <= 5
+        && (names.size() < 1 || (names[0] is string && names[0].size() < 2000))
+        && (names.size() < 2 || (names[1] is string && names[1].size() < 2000))
+        && (names.size() < 3 || (names[2] is string && names[2].size() < 2000))
+        && (names.size() < 4 || (names[3] is string && names[3].size() < 2000))
+        && (names.size() < 5 || (names[4] is string && names[4].size() < 2000));
+    }
+    function favoriteWrite() {
+      return request.resource.data.keys().hasOnly(['names', 'active', 'updatedAt'])
+        && request.resource.data.active == true
+        && request.resource.data.updatedAt == request.time
+        && favoriteNames(request.resource.data.names);
+    }
+    function profileCreate() {
+      return request.resource.data.keys().hasOnly([
+          'email', 'username', 'updates', 'lastUpdate', 'verified', 'banned', 'banReason', 'banUntil'
+        ])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() < 320
+        && request.resource.data.username is string
+        && request.resource.data.username.size() < 160
+        && request.resource.data.updates == 0
+        && request.resource.data.lastUpdate is string
+        && request.resource.data.lastUpdate.size() < 80
+        && request.resource.data.verified is bool
+        && request.resource.data.banned == false
+        && request.resource.data.banReason == ''
+        && request.resource.data.banUntil == null;
+    }
+    function counterCreate() {
+      return request.resource.data.keys().hasOnly(['updateDay', 'updatesToday'])
+        && dayKey(request.resource.data.updateDay)
+        && request.resource.data.updatesToday == 1;
+    }
+    function profileTouch() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'email', 'username', 'updates', 'lastUpdate', 'verified'
+        ])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() < 320
+        && request.resource.data.username is string
+        && request.resource.data.username.size() < 160
+        && request.resource.data.lastUpdate is string
+        && request.resource.data.lastUpdate.size() < 80
+        && request.resource.data.verified is bool
+        && (
+          !('updates' in request.resource.data)
+          || (request.resource.data.updates is int
+            && request.resource.data.updates >= 0
+            && request.resource.data.updates <= 1000000)
+        );
+    }
+    function counterUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updateDay', 'updatesToday'])
+        && dayKey(request.resource.data.updateDay)
+        && request.resource.data.updatesToday is int
+        && request.resource.data.updatesToday >= 1
+        && request.resource.data.updatesToday <= 3
+        && (
+          (
+            'updateDay' in resource.data
+            && resource.data.updateDay == request.resource.data.updateDay
+            && 'updatesToday' in resource.data
+            && request.resource.data.updatesToday == resource.data.updatesToday + 1
+          )
+          || (
+            (
+              !('updateDay' in resource.data)
+              || resource.data.updateDay != request.resource.data.updateDay
+            )
+            && request.resource.data.updatesToday == 1
+          )
+        );
+    }
+    function accountStrikeWrite() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['strike', 'strikeAt'])
+        && !banBlocking(resource.data)
+        && request.resource.data.strikeAt == request.time
+        && request.resource.data.strike is int
+        && (
+          (streakFresh(resource.data) && request.resource.data.strike == resource.data.strike + 1)
+          || (!streakFresh(resource.data) && (request.resource.data.strike == 0 || request.resource.data.strike == 1))
+        );
+    }
+    function emojiOk(value) {
+      return value in [
+        'capybara', 'kevin', 'jackson', 'sink', 'gates', 'pout',
+        'palm', 'cat', 'shrek', 'bale', 'monkey', 'glare'
+      ];
+    }
+    function strikeBody() {
+      return request.resource.data.uid == request.auth.uid
+        && request.resource.data.username is string
+        && request.resource.data.username.size() > 0
+        && request.resource.data.username.size() < 320
+        && request.resource.data.strikeAt == request.time
+        && request.resource.data.strike is int
+        && !banBlocking(accountData())
+        && (
+          request.resource.data.strike == nextStreak(accountData())
+          || (request.resource.data.strike == 0 && !streakFresh(accountData()))
+        );
+    }
+    function usernameBody() {
+      return request.resource.data.keys().hasOnly(['uid', 'email'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string
+        && request.resource.data.email.size() < 320;
+    }
+    function waitBody() {
+      return request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'category', 'district', 'neighborhood', 'placeName', 'waitLabel', 'username', 'uid', 'updatedAt'
+        ])
+        && request.resource.data.category is string
+        && request.resource.data.category.size() < 200
+        && request.resource.data.district is string
+        && request.resource.data.district.size() < 200
+        && request.resource.data.neighborhood is string
+        && request.resource.data.neighborhood.size() < 200
+        && request.resource.data.placeName is string
+        && request.resource.data.placeName.size() > 0
+        && request.resource.data.placeName.size() < 200
+        && request.resource.data.waitLabel is string
+        && request.resource.data.waitLabel.size() > 0
+        && request.resource.data.waitLabel.size() < 40
+        && request.resource.data.username is string
+        && request.resource.data.username.size() < 320
+        && request.resource.data.updatedAt == request.time
+        && waitNotBanned();
+    }
+
+    // Ad images are base64 in this collection (field image), not Cloud Storage.
+    // Slots are the ones home_screen.dart publishes today.
     match /ads/{id} {
       allow read: if signedIn();
       allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['slot', 'image', 'createdAt'])
         && request.resource.data.slot is string
+        && adSlot(request.resource.data.slot)
         && request.resource.data.image is string
         && request.resource.data.image.size() > 0
         && request.resource.data.image.size() < 700000
@@ -25,6 +208,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Unchanged: every signed-in screen writes a line, and only the admin reads them.
     match /adminLogs/{id} {
       allow create: if signedIn()
         && request.resource.data.user is string
@@ -39,50 +223,51 @@ service cloud.firestore {
 
     match /userFavorites/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) || isAdmin();
+      allow create, update: if isAdmin() || (isOwner(uid) && favoriteWrite());
       allow delete: if isOwner(uid);
     }
 
     match /accounts/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid);
-      allow update: if (isOwner(uid)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'banReason', 'banUntil']))
-        || isAdmin();
-      allow delete: if isOwner(uid);
+      allow get: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && (profileCreate() || counterCreate());
+      allow update: if isAdmin() || (isOwner(uid) && (profileTouch() || counterUpdate() || accountStrikeWrite()));
+      allow delete: if isOwner(uid) && !banBlocking(resource.data);
     }
 
     match /placeWaits/{id} {
-      allow read: if signedIn();
-      allow create, update: if signedIn()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.placeName is string
-        && request.resource.data.placeName.size() > 0
-        && request.resource.data.placeName.size() < 200
-        && request.resource.data.waitLabel is string
-        && request.resource.data.waitLabel.size() > 0
-        && request.resource.data.waitLabel.size() < 40
-        && request.resource.data.updatedAt is timestamp;
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn() && waitBody();
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /registry/{uid} {
       allow read: if signedIn();
-      allow create: if isOwner(uid) && request.resource.data.createdAt is timestamp;
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
       allow delete: if isOwner(uid);
       allow update: if false;
     }
 
     match /strikes/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid) && (
+        (request.resource.data.keys().hasOnly(['emoji']) && emojiOk(request.resource.data.emoji))
+        || (request.resource.data.keys().hasOnly(['username', 'strike', 'strikeAt', 'uid']) && strikeBody())
+      ));
+      allow update: if isAdmin() || (isOwner(uid) && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji']) && emojiOk(request.resource.data.emoji))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'strike', 'strikeAt', 'uid']) && strikeBody())
+      ));
       allow delete: if isOwner(uid);
     }
 
     match /usernames/{name} {
       allow get: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && usernameBody();
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && usernameBody();
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     function nickOk(name) {
@@ -91,6 +276,7 @@ service cloud.firestore {
     function dayStamp(t) {
       return t.year() * 10000 + t.month() * 100 + t.day();
     }
+    // Grants and shop prices match arena_catalog.dart. Keep these numbers.
     function priceOf(id) {
       return id == 'ren' ? 320
         : id == 'yuna' ? 360
@@ -126,6 +312,20 @@ service cloud.firestore {
         && owned.toka == 0 && owned.kumo == 0 && owned.ren == 0 && owned.mio == 0
         && owned.daichi == 0 && owned.cannon == 0 && owned.gate == 0
         && owned.yoru == 0 && owned.sena == 0;
+    }
+    function profileOf(userId) {
+      return get(/databases/$(database)/documents/arenaProfiles/$(userId)).data;
+    }
+    function holds(data, card) {
+      return card is string && card.size() > 0 && card.size() < 24 && data.owned[card] >= 1;
+    }
+    function deckHeld(data, deck) {
+      return deck is list
+        && deck.size() == 10
+        && holds(data, deck[0]) && holds(data, deck[1]) && holds(data, deck[2])
+        && holds(data, deck[3]) && holds(data, deck[4]) && holds(data, deck[5])
+        && holds(data, deck[6]) && holds(data, deck[7]) && holds(data, deck[8])
+        && holds(data, deck[9]);
     }
 
     match /arenaProfiles/{uid} {
@@ -183,6 +383,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bannerColor', 'bannerEmblem', 'bannerMotto', 'updatedAt'])
           && request.resource.data.updatedAt == request.time)
         || (priceOf(request.resource.data.lastBuy) > 0
+          && resource.data.coins >= priceOf(request.resource.data.lastBuy)
           && resource.data.owned[request.resource.data.lastBuy] == 0
           && request.resource.data.coins == resource.data.coins - priceOf(request.resource.data.lastBuy)
           && request.resource.data.owned[request.resource.data.lastBuy] == 1
@@ -203,6 +404,7 @@ service cloud.firestore {
           && request.resource.data.lastChestCard is string
           && (request.resource.data.lastChestCard == ''
             || (exclusiveCard(request.resource.data.lastChestCard)
+              && resource.data.owned[request.resource.data.lastChestCard] == 0
               && request.resource.data.owned.diff(resource.data.owned).affectedKeys().hasOnly([request.resource.data.lastChestCard])
               && request.resource.data.owned[request.resource.data.lastChestCard] == resource.data.owned[request.resource.data.lastChestCard] + 1))
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
@@ -232,6 +434,7 @@ service cloud.firestore {
       match /chests/{id} {
         allow read: if isOwner(uid);
         allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['coins', 'card', 'at'])
           && request.resource.data.coins == 80
           && request.resource.data.at == request.time
           && request.resource.data.card is string
@@ -243,13 +446,14 @@ service cloud.firestore {
     match /arenaQueue/{uid} {
       allow read: if signedIn();
       allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'deck', 'joinedAt', 'claimedBy'])
         && request.resource.data.uid == uid
         && nickOk(request.resource.data.nickname)
-        && request.resource.data.deck is list
-        && request.resource.data.deck.size() == 10
         && request.resource.data.joinedAt == request.time
-        && request.resource.data.claimedBy == null;
+        && request.resource.data.claimedBy == null
+        && deckHeld(profileOf(request.auth.uid), request.resource.data.deck);
       allow update: if signedIn()
+        && request.auth.uid != uid
         && resource.data.claimedBy == null
         && request.resource.data.claimedBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedBy']);
@@ -267,19 +471,31 @@ service cloud.firestore {
         && request.resource.data.b.size() > 0
         && request.resource.data.b != request.auth.uid
         && request.resource.data.aName is string
+        && request.resource.data.aName.size() > 0
+        && request.resource.data.aName.size() < 40
         && request.resource.data.bName is string
-        && request.resource.data.aDeck is list
-        && request.resource.data.aDeck.size() == 10
-        && request.resource.data.bDeck is list
-        && request.resource.data.bDeck.size() == 10
+        && request.resource.data.bName.size() > 0
+        && request.resource.data.bName.size() < 40
         && request.resource.data.seed is int
         && request.resource.data.status == 'live'
         && request.resource.data.createdAt == request.time
         && request.resource.data.winner == null
-        && request.resource.data.keys().hasOnly(['a', 'b', 'aName', 'bName', 'aDeck', 'bDeck', 'seed', 'status', 'createdAt', 'winner']);
+        && request.resource.data.keys().hasOnly(['a', 'b', 'aName', 'bName', 'aDeck', 'bDeck', 'seed', 'status', 'createdAt', 'winner'])
+        && deckHeld(profileOf(request.auth.uid), request.resource.data.aDeck)
+        && deckHeld(profileOf(request.resource.data.b), request.resource.data.bDeck);
       allow update: if side() && (
         (resource.data.a == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aPing', 'snap', 'snapAt', 'status', 'winner']))
+          && request.resource.data.aPing == request.time
+          && request.resource.data.snapAt == request.time
+          && request.resource.data.snap is map
+          && request.resource.data.snap.size() <= 40
+          && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aPing', 'snap', 'snapAt'])
+            || (resource.data.status == 'live'
+              && request.resource.data.status == 'done'
+              && request.resource.data.winner in ['a', 'b', 'draw']
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aPing', 'snap', 'snapAt', 'status', 'winner']))
+          ))
         || (resource.data.b == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bPing']))
       );
@@ -292,6 +508,7 @@ service cloud.firestore {
         }
         allow read: if inMatch();
         allow create: if inMatch()
+          && request.resource.data.keys().hasOnly(['uid', 'card', 'x', 'y', 'seq'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.card is string
           && request.resource.data.card.size() > 0
@@ -300,7 +517,8 @@ service cloud.firestore {
           && request.resource.data.y is number
           && request.resource.data.seq is int
           && request.resource.data.seq > 0
-          && request.resource.data.seq < 500;
+          && request.resource.data.seq < 500
+          && playId == request.auth.uid + '_' + string(request.resource.data.seq);
         allow update, delete: if false;
       }
     }

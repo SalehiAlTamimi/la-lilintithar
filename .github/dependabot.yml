@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Flutter app. pubspec.yaml and pubspec.lock live at the repo root.
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

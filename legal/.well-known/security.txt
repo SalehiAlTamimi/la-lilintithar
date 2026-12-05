@@ -1,0 +1,5 @@
+Contact: mailto:sa121212ha@gmail.com
+Expires: 2027-12-05T00:00:00.000Z
+Preferred-Languages: ar, en
+Canonical: https://la-lilintithar.web.app/.well-known/security.txt
+Policy: https://github.com/SalehiAlTamimi/la-lilintithar/blob/main/SECURITY.md
