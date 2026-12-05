@@ -70,6 +70,7 @@ flutter:
     - assets/emojis/
     - assets/icon/
     - assets/arena/
+    - assets/arena/match3d/
     - assets/arena/sfx/
   fonts:
     - family: NotoNaskhArabic

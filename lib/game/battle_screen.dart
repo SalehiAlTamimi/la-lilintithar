@@ -613,7 +613,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   Widget _king(Offset at, double hp, double ring, bool mine, double face, double attackT, Size field, double clock) {
     final ringFrac = (ring / arenaRingHp).clamp(0.0, 1.0);
     final wall = field.width * 0.36;
-    final figure = wall * 0.42;
+    final figure = wall * 0.28;
     final attack = (attackT / 0.34).clamp(0.0, 1.0);
     final flip = math.cos(face) < 0 ? -1.0 : 1.0;
     final breath = 1 + math.sin(clock * 2.1 + (mine ? 0 : 1)) * 0.018;
@@ -640,16 +640,16 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
             offset: Offset(0, wall * 0.07),
             child: ColorFiltered(
               colorFilter: const ColorFilter.mode(Color(0xFF8A7560), BlendMode.modulate),
-              child: Image.asset('assets/arena/stone.png', width: wall, height: wall * 0.42, fit: BoxFit.fitWidth),
+              child: Image.asset('assets/arena/match3d/stone.png', width: wall, height: wall * 0.42, fit: BoxFit.fitWidth),
             ),
           ),
           Opacity(
             opacity: ringFrac <= 0 ? 0.15 : 0.45 + 0.55 * ringFrac,
-            child: Image.asset('assets/arena/stone.png', width: wall, height: wall, fit: BoxFit.contain),
+            child: Image.asset('assets/arena/match3d/stone.png', width: wall, height: wall, fit: BoxFit.contain),
           ),
           if (ringFrac < 0.72) CustomPaint(size: Size(wall, wall), painter: _CrackPainter(1 - ringFrac)),
           Transform.translate(
-            offset: Offset(flip * attack * 6, -attack * 2),
+            offset: Offset(flip * attack * 6, -wall * 0.06 - attack * 2),
             child: Transform(
               alignment: Alignment.bottomCenter,
               transform: Matrix4.identity()
@@ -657,9 +657,13 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
                 ..scaleByDouble(flip * breath, breath * (1 + attack * 0.04), 1, 1),
               child: ColorFiltered(
                 colorFilter: ColorFilter.mode(Colors.white.withValues(alpha: flash), BlendMode.srcATop),
-                child: Image.asset('assets/arena/king.png', width: figure, height: figure, fit: BoxFit.contain),
+                child: Image.asset('assets/arena/match3d/king.png', width: figure, height: figure, fit: BoxFit.contain),
               ),
             ),
+          ),
+          Opacity(
+            opacity: ringFrac <= 0 ? 0.15 : 0.45 + 0.55 * ringFrac,
+            child: Image.asset('assets/arena/match3d/stone_front.png', width: wall, height: wall, fit: BoxFit.contain),
           ),
           Positioned(top: 0, child: _bars(hp / arenaKingHp, ringFrac, mine)),
         ],
@@ -687,31 +691,12 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            bottom: 2,
-            child: Container(
-              width: width * (0.46 + step.abs() * 0.08),
-              height: 8,
-              decoration: BoxDecoration(
-                color: (actor.mine ? const Color(0xFF3CB87A) : const Color(0xFFC4334A)).withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: 5,
-            child: Container(
-              width: width * 0.34,
-              height: 6,
-              decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(8)),
-            ),
-          ),
           Transform(
             alignment: Alignment.bottomCenter,
             transform: Matrix4.identity()
               ..rotateZ(lean.clamp(-0.18, 0.18))
               ..scaleByDouble(flip * sx, sy, 1, 1),
-            child: Image.asset('assets/arena/${actor.sprite}.png', width: width, height: width, fit: BoxFit.contain),
+            child: Image.asset('assets/arena/match3d/${actor.sprite}.png', width: width, height: width, fit: BoxFit.contain),
           ),
           if (attack > 0.05)
             Positioned(

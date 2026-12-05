@@ -12,11 +12,10 @@ class ArenaAudio {
   final Map<String, AudioSource> _clips = {};
   final Map<String, DateTime> _recent = {};
   var _voices = 0;
-  var _failed = false;
   Future<void>? _opening;
 
   void play(String id) {
-    if (_tests || _failed || id.isEmpty) return;
+    if (_tests || id.isEmpty) return;
     final now = DateTime.now();
     final last = _recent[id];
     if (last != null && now.difference(last).inMilliseconds < 90) return;
@@ -30,12 +29,18 @@ class ArenaAudio {
     try {
       _opening ??= _soloud.init(lowLatency: true);
       await _opening;
+    } catch (_) {
+      // Let the next play retry init. A single failure must not mute the match.
+      _opening = null;
+      return;
+    }
+    try {
       final path = id == 'deploy' || id == 'hit' ? 'assets/arena/sfx/$id.wav' : 'assets/arena/sfx/$id.ogg';
       final clip = _clips[id] ??= await _soloud.loadAsset(path);
       _soloud.play(clip, volume: 0.55);
       await Future<void>.delayed(const Duration(milliseconds: 420));
     } catch (_) {
-      _failed = true;
+      _clips.remove(id);
     }
   }
 }
