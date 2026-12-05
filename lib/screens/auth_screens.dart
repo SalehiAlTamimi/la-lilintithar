@@ -785,7 +785,7 @@ class _SaudiCities extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GlitchText(
@@ -794,11 +794,32 @@ class _SaudiCities extends StatelessWidget {
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.2),
         ),
         SizedBox(height: 10),
-        _CityChip('جدة'),
-        SizedBox(height: 12),
-        _CityChip('الدمام'),
-        SizedBox(height: 12),
-        _CityChip('مكة'),
+        Stack(
+          children: [
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _CityChip('جدة'),
+                SizedBox(height: 12),
+                _CityChip('الدمام'),
+                SizedBox(height: 12),
+                _CityChip('مكة'),
+              ],
+            ),
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: FittedBox(
+                  fit: BoxFit.fill,
+                  child: Text(
+                    'تحت العمل',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFFE10600), fontSize: 42, fontWeight: FontWeight.w900, height: 1),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
