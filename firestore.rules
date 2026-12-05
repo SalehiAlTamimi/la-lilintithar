@@ -92,17 +92,17 @@ service cloud.firestore {
       return t.year() * 10000 + t.month() * 100 + t.day();
     }
     function priceOf(id) {
-      return id == 'yuna' ? 100
-        : id == 'aoi' ? 140
-        : id == 'ryo' ? 160
-        : id == 'nari' ? 160
-        : id == 'toka' ? 120
-        : id == 'kumo' ? 130
-        : id == 'ren' ? 90
-        : id == 'mio' ? 150
-        : id == 'daichi' ? 220
-        : id == 'cannon' ? 180
-        : id == 'gate' ? 170
+      return id == 'ren' ? 320
+        : id == 'yuna' ? 360
+        : id == 'toka' ? 400
+        : id == 'kumo' ? 400
+        : id == 'aoi' ? 480
+        : id == 'mio' ? 480
+        : id == 'ryo' ? 560
+        : id == 'nari' ? 560
+        : id == 'gate' ? 560
+        : id == 'daichi' ? 640
+        : id == 'cannon' ? 640
         : 0;
     }
     function exclusiveCard(id) {
@@ -132,7 +132,7 @@ service cloud.firestore {
       allow read: if isOwner(uid);
       allow create: if isOwner(uid)
         && nickOk(request.resource.data.nickname)
-        && request.resource.data.coins == 160
+        && request.resource.data.coins == 80
         && starterOwned(request.resource.data.owned)
         && request.resource.data.deck is list
         && request.resource.data.deck.size() == 10
@@ -191,13 +191,13 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time)
         || (request.resource.data.dailyDay == dayStamp(request.time)
           && resource.data.dailyDay != dayStamp(request.time)
-          && request.resource.data.coins == resource.data.coins + 100
+          && request.resource.data.coins == resource.data.coins + 40
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'dailyDay', 'updatedAt'])
           && request.resource.data.updatedAt == request.time)
         || (matchGap()
           && request.resource.data.lastMatchAt == request.time
           && request.resource.data.updatedAt == request.time
-          && request.resource.data.coins == resource.data.coins + 60
+          && request.resource.data.coins == resource.data.coins + 80
           && request.resource.data.wins == resource.data.wins + 1
           && request.resource.data.winStreak == resource.data.winStreak + 1
           && request.resource.data.lastChestCard is string
@@ -232,7 +232,7 @@ service cloud.firestore {
       match /chests/{id} {
         allow read: if isOwner(uid);
         allow create: if isOwner(uid)
-          && request.resource.data.coins == 60
+          && request.resource.data.coins == 80
           && request.resource.data.at == request.time
           && request.resource.data.card is string
           && (request.resource.data.card == '' || exclusiveCard(request.resource.data.card));

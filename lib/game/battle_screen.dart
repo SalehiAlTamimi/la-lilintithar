@@ -41,6 +41,7 @@ class _Actor {
     required this.attack,
     required this.moving,
     required this.ability,
+    required this.born,
   });
 
   final String sprite;
@@ -55,6 +56,7 @@ class _Actor {
   final double attack;
   final bool moving;
   final CardAbility ability;
+  final double born;
 }
 
 class _ClientHand {
@@ -93,6 +95,12 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   Map<String, dynamic>? _remote;
   double _clock = 0;
   double? _heardAt;
+  final _boardKey = GlobalKey();
+  double _shake = 0;
+  int? _hover;
+  final Map<int, double> _seenHp = {};
+  final Map<int, double> _seenRing = {};
+  final List<_Pop> _pops = [];
   int? _selected;
   String? _note;
   bool _saved = false;
@@ -135,10 +143,16 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   void _onTick(Duration elapsed) {
     final dt = (_last == Duration.zero ? 0.016 : (elapsed - _last).inMicroseconds / 1000000).clamp(0.0, 0.05);
     _last = elapsed;
-    if (!_ended) _clock += dt;
+    _clock += dt;
+    if (_shake > 0) _shake = math.max(0, _shake - dt * 3);
+    for (final pop in _pops) {
+      pop.life -= dt;
+    }
+    _pops.removeWhere((pop) => pop.life <= 0);
     final sim = _sim;
     if (sim != null && sim.outcome == null) {
       sim.step(dt);
+      _noteHits(sim);
       for (final id in sim.soundCues) {
         ArenaAudio.instance.play(id);
       }
@@ -158,6 +172,39 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
       _hand?.regen(dt);
     }
     if (mounted) setState(() {});
+  }
+
+  void _noteHits(BattleSim sim) {
+    for (final unit in sim.units) {
+      final prev = _seenHp[unit.id];
+      if (prev != null && unit.hp < prev - 1) {
+        _pops.add(_Pop(unit.x, unit.y, 0.55, '${(prev - unit.hp).round()}', 1));
+        if (unit.king || prev - unit.hp > 160) _shake = math.max(_shake, unit.king ? 0.55 : 0.28);
+      }
+      if (prev != null && prev > 0 && !unit.alive) {
+        _pops.add(_Pop(unit.x, unit.y, 0.5, '', 2));
+      }
+      _seenHp[unit.id] = unit.alive ? unit.hp : 0;
+      if (unit.king) {
+        final ringPrev = _seenRing[unit.team];
+        if (ringPrev != null && ringPrev > 0 && sim.ring[unit.team] <= 0) {
+          _pops.add(_Pop(unit.x, unit.y, 0.85, '', 3));
+          _shake = 0.8;
+        }
+        _seenRing[unit.team] = sim.ring[unit.team];
+      }
+    }
+  }
+
+  void _dropCard(Offset global, int handIndex) {
+    final box = _boardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final local = box.globalToLocal(global);
+    final px = local.dx / box.size.width * 100;
+    final py = local.dy / box.size.height * 100;
+    final logical = logicalFromPlaza(py);
+    setState(() => _selected = handIndex);
+    _tapField(px, _flip ? 100 - logical : logical);
   }
 
   void _listenPlays(String matchId) {
@@ -232,7 +279,6 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   Future<void> _finish({required bool win, required bool draw}) async {
     if (_saved) return;
     _saved = true;
-    _ticker?.stop();
     final seed = widget.seat?.seed ?? _sim?.seed ?? 1;
     final card = win ? (_repo.rollExclusive(widget.profile, seed) ?? '') : '';
     final error = await _repo.recordBattle(widget.profile, win: win, draw: draw, cardId: card);
@@ -384,6 +430,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
           attack: unit.attackT,
           moving: unit.moving,
           ability: unit.ability,
+          born: unit.born,
         ));
       }
       for (final shot in sim.shots) {
@@ -418,6 +465,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
             attack: (item['atk'] as num?)?.toDouble() ?? 0,
             moving: item['mv'] == true,
             ability: CardAbility.values[abilityIndex],
+            born: (item['born'] as num?)?.toDouble() ?? 0,
           ));
         }
       }
@@ -426,9 +474,29 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     final clock = sim?.time ?? _clock;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final field = Size(constraints.maxWidth, constraints.maxHeight);
+        const aspect = 1080 / 1920;
+        var boardW = constraints.maxWidth;
+        var boardH = boardW / aspect;
+        if (boardH > constraints.maxHeight) {
+          boardH = constraints.maxHeight;
+          boardW = boardH * aspect;
+        }
+        final field = Size(boardW, boardH);
         Offset at(double x, double y) => Offset(x / 100 * field.width, plazaPercent(y) / 100 * field.height);
-        return GestureDetector(
+        final shakeX = math.sin(_clock * 48) * _shake * 7;
+        return Center(
+          child: Transform(
+            alignment: Alignment.center,
+            filterQuality: FilterQuality.low,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.00085)
+              ..rotateX(-0.28)
+              ..translateByDouble(shakeX, 0, 0, 1),
+            child: DragTarget<int>(
+              onWillAcceptWithDetails: (_) => !_ended,
+              onAcceptWithDetails: (details) => _dropCard(details.offset, details.data),
+              builder: (context, candidates, _) {
+                return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (details) {
             final px = details.localPosition.dx / field.width * 100;
@@ -437,19 +505,54 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
             _tapField(px, _flip ? 100 - logical : logical);
           },
           child: SizedBox(
-            width: constraints.maxWidth,
-            height: constraints.maxHeight,
+            key: _boardKey,
+            width: field.width,
+            height: field.height,
             child: Stack(
             children: [
-              Positioned.fill(child: Image.asset('assets/arena/plaza.png', fit: BoxFit.fill)),
-              _king(at(50, 10), topKing, topRing, false, topFace, topAtk, field),
-              _king(at(50, 90), bottomKing, bottomRing, true, bottomFace, bottomAtk, field),
+              Positioned.fill(child: Image.asset('assets/arena/plaza.png', fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
+              if (candidates.isNotEmpty || _selected != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: plazaPercent(50) / 100 * field.height,
+                  bottom: 0,
+                  child: const IgnorePointer(child: ColoredBox(color: Color(0x3328C878))),
+                ),
+              _king(at(50, 10), topKing, topRing, false, topFace, topAtk, field, clock),
+              _king(at(50, 90), bottomKing, bottomRing, true, bottomFace, bottomAtk, field, clock),
               for (final actor in actors) _unit(at(actor.x, actor.y), actor, field, clock),
               for (final shot in shots)
                 Positioned(
-                  left: at(shot.dx, shot.dy).dx - 5,
-                  top: at(shot.dx, shot.dy).dy - 5,
-                  child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: ArenaColors.gold, shape: BoxShape.circle)),
+                  left: at(shot.dx, shot.dy).dx - 16,
+                  top: at(shot.dx, shot.dy).dy - 4,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 28,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        gradient: const LinearGradient(colors: [Color(0x00FFE7A0), Color(0xFFFFE7A0)]),
+                      ),
+                    ),
+                  ),
+                ),
+              for (final pop in _pops)
+                Positioned(
+                  left: at(pop.x, _flip ? 100 - pop.y : pop.y).dx - 18,
+                  top: at(pop.x, _flip ? 100 - pop.y : pop.y).dy - 22,
+                  child: IgnorePointer(
+                    child: pop.kind == 1
+                        ? Text(pop.text, style: arenaText(size: 13, color: const Color(0xFFFFF1C9)))
+                        : Container(
+                            width: pop.kind == 3 ? 46 : 28,
+                            height: pop.kind == 3 ? 46 : 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: (pop.kind == 3 ? const Color(0xFFE7D3A1) : const Color(0xFFD9D3EA)).withValues(alpha: (pop.life / pop.max).clamp(0, 1)),
+                            ),
+                          ),
+                  ),
                 ),
               for (final ping in pings)
                 Positioned(
@@ -472,36 +575,66 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
           ),
           ),
         );
+              },
+            ),
+          ),
+        );
       },
     );
   }
 
-  Widget _king(Offset at, double hp, double ring, bool mine, double face, double attackT, Size field) {
+  Widget _king(Offset at, double hp, double ring, bool mine, double face, double attackT, Size field, double clock) {
     final ringFrac = (ring / arenaRingHp).clamp(0.0, 1.0);
-    final wall = field.width * 0.50;
-    final figure = field.width * 0.28;
+    final wall = field.width * 0.36;
+    final figure = wall * 0.42;
     final attack = (attackT / 0.34).clamp(0.0, 1.0);
-    final aim = screenFace(face, field);
+    final flip = math.cos(face) < 0 ? -1.0 : 1.0;
+    final breath = 1 + math.sin(clock * 2.1 + (mine ? 0 : 1)) * 0.018;
+    final sway = math.sin(clock * 1.3 + (mine ? 0.4 : 0)) * 0.04;
+    final flash = attack > 0.7 ? 0.45 : 0.0;
     return Positioned(
       left: at.dx - wall / 2,
-      top: at.dy - wall * 0.58,
+      top: at.dy - wall * 0.62,
       width: wall,
-      height: wall,
+      height: wall * 1.05,
       child: Stack(
         alignment: Alignment.center,
+        clipBehavior: Clip.none,
         children: [
-          Opacity(
-            opacity: 0.18 + 0.82 * ringFrac,
-            child: Image.asset('assets/arena/stone.png', width: wall, height: wall, fit: BoxFit.contain),
-          ),
-          Transform.translate(
-            offset: Offset(math.cos(aim) * attack * 7, math.sin(aim) * attack * 7),
-            child: Transform.rotate(
-              angle: aim,
-              child: Image.asset('assets/arena/king.png', width: figure, height: figure, fit: BoxFit.contain),
+          Positioned(
+            bottom: wall * 0.08,
+            child: Container(
+              width: wall * 0.72,
+              height: 12,
+              decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(12)),
             ),
           ),
-          Positioned(top: 4, child: _bars(hp / arenaKingHp, ringFrac, mine)),
+          Transform.translate(
+            offset: Offset(0, wall * 0.07),
+            child: ColorFiltered(
+              colorFilter: const ColorFilter.mode(Color(0xFF8A7560), BlendMode.modulate),
+              child: Image.asset('assets/arena/stone.png', width: wall, height: wall * 0.42, fit: BoxFit.fitWidth),
+            ),
+          ),
+          Opacity(
+            opacity: ringFrac <= 0 ? 0.15 : 0.45 + 0.55 * ringFrac,
+            child: Image.asset('assets/arena/stone.png', width: wall, height: wall, fit: BoxFit.contain),
+          ),
+          if (ringFrac < 0.72) CustomPaint(size: Size(wall, wall), painter: _CrackPainter(1 - ringFrac)),
+          Transform.translate(
+            offset: Offset(flip * attack * 6, -attack * 2),
+            child: Transform(
+              alignment: Alignment.bottomCenter,
+              transform: Matrix4.identity()
+                ..rotateZ(sway + flip * attack * 0.08)
+                ..scaleByDouble(flip * breath, breath * (1 + attack * 0.04), 1, 1),
+              child: ColorFiltered(
+                colorFilter: ColorFilter.mode(Colors.white.withValues(alpha: flash), BlendMode.srcATop),
+                child: Image.asset('assets/arena/king.png', width: figure, height: figure, fit: BoxFit.contain),
+              ),
+            ),
+          ),
+          Positioned(top: 0, child: _bars(hp / arenaKingHp, ringFrac, mine)),
         ],
       ),
     );
@@ -509,51 +642,77 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
 
   Widget _unit(Offset at, _Actor actor, Size field, double clock) {
     final mini = actor.sprite == 'swallow' || actor.sprite == 'paper';
-    final width = mini ? 54.0 : (actor.building ? 86.0 : 78.0);
-    final aim = screenFace(actor.face, field);
-    final heading = actor.sprite == 'swallow' ? aim + math.pi : aim;
-    final step = actor.moving ? math.sin(clock * 14 + actor.id) : 0.0;
+    final width = (mini ? 46.0 : (actor.building ? 70.0 : 64.0)) * (0.78 + 0.28 * (actor.y / 100));
+    final flip = math.cos(actor.face) < 0 ? -1.0 : 1.0;
+    final step = actor.moving ? math.sin(clock * 12 + actor.id) : 0.0;
     final attack = (actor.attack / 0.34).clamp(0.0, 1.0);
-    final lunge = attack * (mini ? 10 : 16);
-    final sx = 1 + step * 0.08 - attack * 0.1;
-    final sy = 1 - step * 0.08 + attack * 0.12;
+    final age = (clock - actor.born).clamp(0.0, 2.0);
+    final drop = age < 0.42 ? Curves.elasticOut.transform(age / 0.42) : 1.0;
+    final sx = (1 + step * 0.07 - attack * 0.08) * drop;
+    final sy = (1 - step * 0.07 + attack * 0.1) * drop;
+    final lean = flip * (actor.moving ? 0.05 : 0.02) + flip * attack * 0.12;
     return Positioned(
-      left: at.dx - width / 2 + math.cos(aim) * lunge,
-      top: at.dy - width * 0.78 + step * 5 + math.sin(aim) * lunge,
+      left: at.dx - width / 2 + flip * attack * 10,
+      top: at.dy - width * 0.82 + step * 4 - (1 - drop) * 10,
       width: width,
-      height: width + 16,
+      height: width + 14,
       child: Stack(
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            bottom: 0,
-            child: Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.diagonal3Values(1 + step.abs() * 0.35, 1, 1),
-              child: Container(
-                width: width * 0.38,
-                height: 7,
-                decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(8)),
+            bottom: 2,
+            child: Container(
+              width: width * (0.46 + step.abs() * 0.08),
+              height: 8,
+              decoration: BoxDecoration(
+                color: (actor.mine ? const Color(0xFF3CB87A) : const Color(0xFFC4334A)).withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
           ),
-          Transform.rotate(
-            angle: heading,
-            child: Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.diagonal3Values(sx, sy, 1),
-              child: Image.asset('assets/arena/${actor.sprite}.png', width: width, height: width, fit: BoxFit.contain),
+          Positioned(
+            bottom: 5,
+            child: Container(
+              width: width * 0.34,
+              height: 6,
+              decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(8)),
             ),
           ),
-          if (attack > 0.04)
-            IgnorePointer(
-              child: CustomPaint(size: Size(width, width), painter: _FlourishPainter(actor.ability, attack, aim)),
+          Transform(
+            alignment: Alignment.bottomCenter,
+            transform: Matrix4.identity()
+              ..rotateZ(lean.clamp(-0.18, 0.18))
+              ..scaleByDouble(flip * sx, sy, 1, 1),
+            child: Image.asset('assets/arena/${actor.sprite}.png', width: width, height: width, fit: BoxFit.contain),
+          ),
+          if (attack > 0.05)
+            Positioned(
+              bottom: width * 0.35,
+              child: IgnorePointer(
+                child: Container(
+                  width: 8 + 18 * attack,
+                  height: 8 + 18 * attack,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _flourish(actor.ability).withValues(alpha: 0.45 * attack),
+                  ),
+                ),
+              ),
             ),
           Positioned(top: 0, child: _bars(actor.maxHp == 0 ? 0 : actor.hp / actor.maxHp, null, actor.mine)),
         ],
       ),
     );
+  }
+
+  Color _flourish(CardAbility ability) {
+    return switch (ability) {
+      CardAbility.burn => const Color(0xFFFF8A3D),
+      CardAbility.slow || CardAbility.root || CardAbility.bowSlow => const Color(0xFF8FD4FF),
+      CardAbility.splash || CardAbility.slam || CardAbility.star || CardAbility.cannonSplash => const Color(0xFFFFD56A),
+      _ => const Color(0xFFFFF6E4),
+    };
   }
 
   Widget _bars(double hp, double? ring, bool mine) {
@@ -589,23 +748,29 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
         children: [
           Text('كي ${arenaDigits(ki, fraction: 1)}', style: arenaText(size: 14, color: ArenaColors.ki)),
           const SizedBox(width: 8),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: SizedBox(
-                height: 12,
-                child: Stack(
-                  children: [
-                    const ColoredBox(color: Colors.black45, child: SizedBox.expand()),
-                    FractionallySizedBox(
-                      widthFactor: (ki / arenaKiMax).clamp(0, 1),
-                      child: const ColoredBox(color: ArenaColors.ki),
+          for (var i = 0; i < 10; i++)
+            Expanded(
+              child: Container(
+                height: 14,
+                margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(3),
+                  color: const Color(0xFF10241E),
+                  border: Border.all(color: const Color(0xFF7EE0C6), width: 1),
+                ),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: (ki - i).clamp(0, 1).toDouble(),
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      color: Color.lerp(const Color(0xFF1FA87A), const Color(0xFFD8FFF2), (ki - i).clamp(0, 1))!,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -622,18 +787,34 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
         for (var i = 0; i < ids.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ArenaCardFace(
-              card: arenaCard(ids[i]),
-              compact: true,
-              selected: _selected == i,
-              dim: ki < arenaCard(ids[i]).ki,
-              onTap: () {
-                if (_ended) {
-                  openArenaCard(context, arenaCard(ids[i]));
-                  return;
-                }
-                setState(() => _selected = _selected == i ? null : i);
-              },
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hover = i),
+              onExit: (_) => setState(() => _hover = null),
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 140),
+                offset: Offset(0, _hover == i || _selected == i ? -0.12 : 0),
+                child: LongPressDraggable<int>(
+                  data: i,
+                  feedback: Material(
+                    color: Colors.transparent,
+                    child: Transform.scale(scale: 1.08, child: ArenaCardFace(card: arenaCard(ids[i]), compact: true)),
+                  ),
+                  childWhenDragging: Opacity(opacity: 0.35, child: ArenaCardFace(card: arenaCard(ids[i]), compact: true)),
+                  child: ArenaCardFace(
+                    card: arenaCard(ids[i]),
+                    compact: true,
+                    selected: _selected == i,
+                    dim: ki < arenaCard(ids[i]).ki,
+                    onTap: () {
+                      if (_ended) {
+                        openArenaCard(context, arenaCard(ids[i]));
+                        return;
+                      }
+                      setState(() => _selected = _selected == i ? null : i);
+                    },
+                  ),
+                ),
+              ),
             ),
           ),
         if (next != null)
@@ -661,10 +842,13 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
         : win
             ? 'صندوق أحمر: ${arenaDigits(arenaWinCoins)} عملة'
             : 'انقطعت سلسلة الانتصارات.';
+    final pulse = 0.94 + math.sin(_clock * 3) * 0.04;
     return ColoredBox(
       color: const Color(0xCC100C20),
       child: Center(
-        child: Container(
+        child: Transform.scale(
+          scale: pulse,
+          child: Container(
           margin: const EdgeInsets.all(24),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: ArenaColors.panel, borderRadius: BorderRadius.circular(18), border: Border.all(color: ArenaColors.gold)),
@@ -689,6 +873,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -702,38 +887,35 @@ double plazaPercent(double logicalY) => _kingTop + (logicalY - 10) / 80 * (_king
 
 double logicalFromPlaza(double percent) => 10 + (percent - _kingTop) / (_kingBot - _kingTop) * 80;
 
-double screenFace(double simFace, Size field) {
-  final dx = math.cos(simFace) * (field.width / 100);
-  final dy = math.sin(simFace) * (field.height * ((_kingBot - _kingTop) / 100) / 80);
-  return math.atan2(dy, dx);
+class _Pop {
+  _Pop(this.x, this.y, this.life, this.text, this.kind) : max = life;
+
+  final double x;
+  final double y;
+  final String text;
+  final int kind;
+  final double max;
+  double life;
 }
 
-class _FlourishPainter extends CustomPainter {
-  _FlourishPainter(this.ability, this.amount, this.aim);
+class _CrackPainter extends CustomPainter {
+  _CrackPainter(this.amount);
 
-  final CardAbility ability;
   final double amount;
-  final double aim;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final color = switch (ability) {
-      CardAbility.burn => const Color(0xFFFF8A3D),
-      CardAbility.slow || CardAbility.root || CardAbility.bowSlow => const Color(0xFF8FD4FF),
-      CardAbility.splash || CardAbility.slam || CardAbility.star || CardAbility.cannonSplash => const Color(0xFFFFD56A),
-      CardAbility.heal => const Color(0xFF7DDE9A),
-      _ => const Color(0xFFFFF6E4),
-    };
     final paint = Paint()
-      ..color = color.withValues(alpha: 0.35 + 0.55 * amount)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    final center = Offset(size.width / 2, size.height / 2);
-    canvas.drawArc(Rect.fromCircle(center: center, radius: size.width * 0.34), aim - 0.9, 1.8 * amount, false, paint);
-    canvas.drawLine(center, center + Offset(math.cos(aim), math.sin(aim)) * size.width * 0.42 * amount, paint);
+      ..color = const Color(0xFF4A3B2A).withValues(alpha: 0.35 + 0.5 * amount)
+      ..strokeWidth = 1.6
+      ..style = PaintingStyle.stroke;
+    final c = Offset(size.width / 2, size.height / 2);
+    for (var i = 0; i < (3 + amount * 5).floor(); i++) {
+      final a = i * 1.3;
+      canvas.drawLine(c, c + Offset(math.cos(a) * size.width * 0.28, math.sin(a) * size.height * 0.22), paint);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _FlourishPainter oldDelegate) => oldDelegate.amount != amount || oldDelegate.aim != aim;
+  bool shouldRepaint(covariant _CrackPainter oldDelegate) => oldDelegate.amount != amount;
 }
