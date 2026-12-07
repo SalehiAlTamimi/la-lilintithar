@@ -516,8 +516,8 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
             transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.00085)
-              ..rotateX(-0.28)
+              ..setEntry(3, 2, 0.00055)
+              ..rotateX(-0.16)
               ..translateByDouble(shakeX, 0, 0, 1),
             child: DragTarget<int>(
               onWillAcceptWithDetails: (_) => !_ended,
@@ -612,7 +612,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
 
   Widget _king(Offset at, double hp, double ring, bool mine, double face, double attackT, Size field, double clock) {
     final ringFrac = (ring / arenaRingHp).clamp(0.0, 1.0);
-    final wall = field.width * 0.36;
+    final wall = field.width * 0.30;
     final figure = wall * 0.28;
     final attack = (attackT / 0.34).clamp(0.0, 1.0);
     final flip = math.cos(face) < 0 ? -1.0 : 1.0;
@@ -921,8 +921,8 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   }
 }
 
-const _kingTop = 280 / 1920 * 100;
-const _kingBot = 1536 / 1920 * 100;
+const _kingTop = 248 / 1920 * 100;
+const _kingBot = 1672 / 1920 * 100;
 
 /// Maps a battle coordinate (10 = far king, 90 = near king) onto the plaza pads.
 double plazaPercent(double logicalY) => _kingTop + (logicalY - 10) / 80 * (_kingBot - _kingTop);

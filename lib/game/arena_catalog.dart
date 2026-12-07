@@ -87,6 +87,34 @@ const int arenaDailyCoins = 40;
 const int arenaStartCoins = 80;
 const int arenaDeckSize = 10;
 
+class ArenaBannerArt {
+  const ArenaBannerArt({required this.id, required this.nameAr, required this.asset});
+
+  final String id;
+  final String nameAr;
+  final String asset;
+}
+
+const arenaBannerArts = <ArenaBannerArt>[
+  ArenaBannerArt(id: 'pastel_sky', nameAr: 'سماء هادئة', asset: 'assets/arena/banners/01_pastel_sky.jpg'),
+  ArenaBannerArt(id: 'starry_night', nameAr: 'ليل نجوم', asset: 'assets/arena/banners/02_starry_night.jpg'),
+  ArenaBannerArt(id: 'najdi_pattern', nameAr: 'نقش نجدي', asset: 'assets/arena/banners/03_najdi_pattern.jpg'),
+  ArenaBannerArt(id: 'sakura_petals', nameAr: 'بتلات ساكورا', asset: 'assets/arena/banners/04_sakura_petals.jpg'),
+  ArenaBannerArt(id: 'minimal_moon', nameAr: 'هلال خفيف', asset: 'assets/arena/banners/05_minimal_moon.jpg'),
+  ArenaBannerArt(id: 'ink_mountains', nameAr: 'جبال الحبر', asset: 'assets/arena/banners/06_ink_mountains.jpg'),
+  ArenaBannerArt(id: 'neon_grid', nameAr: 'شبكة نور', asset: 'assets/arena/banners/07_neon_grid.jpg'),
+  ArenaBannerArt(id: 'desert_dusk', nameAr: 'كثبان الغروب', asset: 'assets/arena/banners/08_desert_dusk.jpg'),
+  ArenaBannerArt(id: 'palace_night', nameAr: 'ليل القصر', asset: 'assets/arena/banners/09_palace_night.jpg'),
+  ArenaBannerArt(id: 'dawn_horizon', nameAr: 'أفق الفجر', asset: 'assets/arena/banners/10_dawn_horizon.jpg'),
+];
+
+ArenaBannerArt? arenaBannerArtById(String id) {
+  for (final art in arenaBannerArts) {
+    if (art.id == id) return art;
+  }
+  return null;
+}
+
 const arenaMottos = <String>[
   'ساحة بلا جسر',
   'الكي أسرع من الندم',

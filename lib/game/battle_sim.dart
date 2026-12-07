@@ -189,7 +189,10 @@ class BattleSim {
         continue;
       }
       final target = _acquire(unit);
-      if (target == null) continue;
+      if (target == null) {
+        _advance(unit, dt);
+        continue;
+      }
       final reach = unit.range + (target.king ? 2.2 : 1.6);
       if (_dist(unit, target) > reach) {
         _moveToward(unit, target.x, target.y, dt);
@@ -392,13 +395,11 @@ class BattleSim {
       } else if (unit.king) {
         if (dist > unit.range + 2.4) continue;
         score = other.king ? 3 : 1;
-      } else if (!other.king && other.building && dist <= 6.4) {
+      } else if (other.ability == CardAbility.taunt && !other.building && dist <= _sight + 2.5) {
         score = 0;
-      } else if (other.ability == CardAbility.taunt && !other.building && dist <= 8.6) {
-        score = 0;
-      } else if (!other.king && !other.building && dist <= 6) {
+      } else if (!other.king && dist <= _sight) {
         score = 1;
-      } else if (other.king) {
+      } else if (other.king && dist <= _kingRadius) {
         score = 3;
       } else {
         continue;
@@ -410,6 +411,15 @@ class BattleSim {
       }
     }
     return best;
+  }
+
+  static const _sight = 16.0;
+  static const _kingRadius = 20.0;
+
+  /// March up the lane. The king is not a destination until [_acquire] says so.
+  void _advance(BattleUnit unit, double dt) {
+    final goalY = unit.team == 0 ? 8.0 : 92.0;
+    _moveToward(unit, unit.x, goalY, dt);
   }
 
   void _moveToward(BattleUnit unit, double tx, double ty, double dt) {
@@ -512,7 +522,6 @@ class BattleSim {
       return;
     }
     if (unit.king && kingBonus) damage *= 1.5;
-    if (unit.king && damage >= 40) _cue('hit');
     unit.hp -= damage;
     if (unit.hp <= 0) {
       unit.hp = 0;

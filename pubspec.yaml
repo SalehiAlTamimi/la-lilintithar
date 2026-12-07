@@ -75,6 +75,7 @@ flutter:
     - assets/arena/
     - assets/arena/match3d/
     - assets/arena/sfx/
+    - assets/arena/banners/
   fonts:
     - family: NotoNaskhArabic
       fonts:

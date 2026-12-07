@@ -55,16 +55,12 @@ class _PalaceLobbyState extends State<PalaceLobby> with SingleTickerProviderStat
                 child: Row(
                   children: [
                     CoinPill(coins: profile.coins),
-                    const SizedBox(width: 6),
-                    DecoratedBox(
-                      decoration: BoxDecoration(color: const Color(0xFF3A140C), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFF8A3D))),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        child: Text('🔥 ${arenaDigits(profile.winStreak)}', style: arenaText(size: 12, color: const Color(0xFFFFC9A0))),
-                      ),
-                    ),
                     const Spacer(),
-                    Flexible(child: Text(profile.nickname, maxLines: 1, overflow: TextOverflow.ellipsis, style: arenaText(size: 14, color: Palace.gold))),
+                    Flexible(
+                      child: Text(profile.nickname, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: arenaText(size: 14, color: Palace.gold)),
+                    ),
+                    const SizedBox(width: 6),
+                    Text('🔥 ${arenaDigits(profile.winStreak)}', style: arenaText(size: 14, color: const Color(0xFFFFC9A0))),
                     const SizedBox(width: 6),
                     ArenaExitIcon(onTap: widget.onExit),
                   ],
@@ -73,29 +69,24 @@ class _PalaceLobbyState extends State<PalaceLobby> with SingleTickerProviderStat
             ),
             Expanded(
               child: Stack(
-                alignment: Alignment.center,
+                alignment: Alignment.bottomCenter,
                 children: [
-                  const Positioned(left: 10, top: 6, child: WavingSaudiFlag()),
-                  for (var i = 0; i < 6; i++)
-                    Positioned(
-                      left: 40 + i * 28,
-                      top: 40 + math.sin(t * math.pi * 2 + i) * 10,
-                      child: Container(width: 4, height: 4, decoration: const BoxDecoration(color: Color(0xAAE8C56B), shape: BoxShape.circle)),
-                    ),
-                  Positioned(
-                    bottom: 8,
-                    child: Column(
-                      children: [
-                        Transform.translate(
-                          offset: Offset(0, bob),
-                          child: Transform.scale(
-                            scale: 1 + math.sin(t * math.pi * 2) * 0.015,
-                            child: Image.asset(hero.asset, height: 150, fit: BoxFit.contain),
-                          ),
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 72),
+                    child: WavingSaudiFlag(),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Transform.translate(
+                        offset: Offset(0, bob),
+                        child: Transform.scale(
+                          scale: 1 + math.sin(t * math.pi * 2) * 0.015,
+                          child: Image.asset('assets/arena/match3d/${hero.id}.png', height: 168, fit: BoxFit.contain),
                         ),
-                        CustomPaint(size: const Size(180, 36), painter: _PedestalPainter()),
-                      ],
-                    ),
+                      ),
+                      CustomPaint(size: const Size(180, 36), painter: _PedestalPainter()),
+                    ],
                   ),
                 ],
               ),
@@ -220,10 +211,11 @@ class PalaceDeck extends StatelessWidget {
             for (final card in arenaCards)
               Draggable<String>(
                 data: 'card:${card.id}',
-                feedback: Material(color: Colors.transparent, child: SizedBox(width: 72, height: 96, child: PalaceCard(card: card))),
-                childWhenDragging: Opacity(opacity: 0.3, child: PalaceCard(card: card, locked: profile.countOf(card.id) < 1, dim: true)),
+                feedback: Material(color: Colors.transparent, child: SizedBox(width: 72, height: 96, child: PalaceCard(card: card, portrait: true))),
+                childWhenDragging: Opacity(opacity: 0.3, child: PalaceCard(card: card, portrait: true, locked: profile.countOf(card.id) < 1, dim: true)),
                 child: PalaceCard(
                   card: card,
+                  portrait: true,
                   locked: profile.countOf(card.id) < 1,
                   dim: profile.countOf(card.id) < 1,
                   onTap: () => onOpen(card),
@@ -249,9 +241,9 @@ class PalaceDeck extends StatelessWidget {
           ),
           child: Draggable<String>(
             data: 'slot:$index',
-            feedback: Material(color: Colors.transparent, child: SizedBox(width: 64, height: 90, child: PalaceCard(card: card))),
-            childWhenDragging: Opacity(opacity: 0.3, child: PalaceCard(card: card)),
-            child: PalaceCard(card: card, onTap: () => onOpen(card)),
+            feedback: Material(color: Colors.transparent, child: SizedBox(width: 64, height: 90, child: PalaceCard(card: card, portrait: true))),
+            childWhenDragging: Opacity(opacity: 0.3, child: PalaceCard(card: card, portrait: true)),
+            child: PalaceCard(card: card, portrait: true, onTap: () => onOpen(card)),
           ),
         );
       },
@@ -361,6 +353,24 @@ class PalaceBanner extends StatefulWidget {
 
 class _PalaceBannerState extends State<PalaceBanner> with SingleTickerProviderStateMixin {
   late final AnimationController _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
+  var _artId = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadArt();
+  }
+
+  Future<void> _loadArt() async {
+    final id = await ArenaRepository.shared.loadBannerArt();
+    if (!mounted) return;
+    setState(() => _artId = id);
+  }
+
+  Future<void> _pickArt(String id) async {
+    setState(() => _artId = id);
+    await ArenaRepository.shared.saveBannerArt(id);
+  }
 
   @override
   void dispose() {
@@ -372,6 +382,7 @@ class _PalaceBannerState extends State<PalaceBanner> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final profile = widget.profile;
     final color = arenaBannerColors[profile.bannerColor.clamp(0, arenaBannerColors.length - 1)];
+    final art = arenaBannerArtById(_artId);
     return AnimatedBuilder(
       animation: _wave,
       builder: (context, _) {
@@ -380,19 +391,41 @@ class _PalaceBannerState extends State<PalaceBanner> with SingleTickerProviderSt
           padding: const EdgeInsets.all(12),
           children: [
             AnimatedContainer(
+              key: const Key('arena-banner-preview'),
               duration: const Duration(milliseconds: 320),
               height: 160,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Palace.gold, width: 2),
                 gradient: LinearGradient(colors: [color, Color.lerp(color, Colors.white, 0.12 + 0.08 * math.sin(t * math.pi * 2))!]),
+                image: art == null
+                    ? null
+                    : DecorationImage(image: AssetImage(art.asset), fit: BoxFit.cover, alignment: Alignment.center),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Stack(
+                fit: StackFit.expand,
+                alignment: Alignment.center,
                 children: [
-                  Transform.translate(offset: Offset(0, math.sin(t * math.pi * 2) * 3), child: ArenaEmblem(index: profile.bannerEmblem, size: 54)),
-                  Directionality(textDirection: TextDirection.ltr, child: Text(profile.nickname, style: arenaText(size: 20))),
-                  Text(arenaMottos[profile.bannerMotto.clamp(0, arenaMottos.length - 1)], style: arenaText(size: 14, color: Palace.gold)),
+                  if (art != null)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.black.withValues(alpha: 0.40),
+                            color.withValues(alpha: 0.18 + 0.08 * math.sin(t * math.pi * 2)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Transform.translate(offset: Offset(0, math.sin(t * math.pi * 2) * 3), child: ArenaEmblem(index: profile.bannerEmblem, size: 54)),
+                      Directionality(textDirection: TextDirection.ltr, child: Text(profile.nickname, style: arenaText(size: 20))),
+                      Text(arenaMottos[profile.bannerMotto.clamp(0, arenaMottos.length - 1)], style: arenaText(size: 14, color: Palace.gold)),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -432,6 +465,26 @@ class _PalaceBannerState extends State<PalaceBanner> with SingleTickerProviderSt
               ],
             ),
             const SizedBox(height: 8),
+            Text('منظر الراية', style: arenaText(size: 15, color: Palace.gold)),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 86,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _artChip(selected: art == null, label: 'لون فقط', color: color, onTap: () => _pickArt('')),
+                  for (final option in arenaBannerArts)
+                    _artChip(
+                      selected: art?.id == option.id,
+                      label: option.nameAr,
+                      color: color,
+                      asset: option.asset,
+                      onTap: () => _pickArt(option.id),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             Text('آخر الصناديق', style: arenaText(size: 15, color: Palace.gold)),
             if (widget.chests.isEmpty) Text('لا صناديق بعد.', style: arenaText(size: 13)),
             for (final chest in widget.chests)
@@ -439,6 +492,36 @@ class _PalaceBannerState extends State<PalaceBanner> with SingleTickerProviderSt
           ],
         );
       },
+    );
+  }
+
+  Widget _artChip({required bool selected, required String label, required Color color, required VoidCallback onTap, String? asset}) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: 84,
+          child: Column(
+            children: [
+              Container(
+                width: 84,
+                height: 48,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: selected ? ArenaColors.ki : Palace.gold, width: selected ? 2 : 1),
+                  color: color,
+                  image: asset == null ? null : DecorationImage(image: AssetImage(asset), fit: BoxFit.cover, alignment: Alignment.center),
+                ),
+                alignment: Alignment.center,
+                child: asset == null ? Text('لون', style: arenaText(size: 12, color: Colors.white)) : null,
+              ),
+              const SizedBox(height: 2),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: arenaText(size: 11, color: selected ? ArenaColors.ki : Palace.sand)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
