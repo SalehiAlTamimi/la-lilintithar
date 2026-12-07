@@ -58,3 +58,63 @@ const riyadhDirections = [
   'جنوب الرياض',
   'وسط الرياض',
 ];
+
+/// Other-services chip on تحديثات الانتظار. Branches are the five directions.
+const civicCategory = 'صيدليات وخدمات حكومية';
+
+const civicServices = <String>[
+  'النهدي',
+  'الدواء',
+  'الجوازات',
+  'المرور',
+  'الأحوال المدنية',
+];
+
+const telecomCompanies = ['STC', 'Mobile', 'Zein'];
+
+const telecomNeighborhoods = <String>[
+  'العليا',
+  'السليمانية',
+  'الملقا',
+  'حطين',
+  'العقيق',
+  'الياسمين',
+  'النرجس',
+  'الصحافة',
+  'قرطبة',
+  'الروضة',
+  'غرناطة',
+  'النسيم',
+  'الربوة',
+  'الشفا',
+  'السويدي',
+  'العريجاء',
+  'طويق',
+  'الرمال',
+  'المونسية',
+  'النهضة',
+];
+
+/// Labels on the bank hub. A newline is only for the pill; the route drops it.
+const bankHubLabels = <String>[
+  'مصرف الراجحي',
+  'البنك الأهلي\nالسعودي',
+  'مصرف الإنماء',
+  'بنك الرياض',
+  'البنك العربي\nالوطني',
+  'بنك البلاد',
+  'بنك الأول',
+  'البنك الفرنسي',
+  'بنك الإمارات\nدبي الوطني',
+  'بنك ميم',
+  'بنك الكويت',
+];
+
+/// Snapshot key for a bank hub label. [name] is the route name, without newlines.
+String bankStorageKey(String name) {
+  return switch (name) {
+    'بنك الكويت' => 'بنك الكويت الوطني',
+    'البنك الفرنسي' => 'البنك السعودي الفرنسي',
+    _ => name,
+  };
+}

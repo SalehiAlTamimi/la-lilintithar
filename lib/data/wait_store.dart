@@ -107,6 +107,13 @@ class WaitStore {
   }
 }
 
+/// A report older than this is shown as possibly out of date.
+const waitStaleAfter = Duration(hours: 2);
+
+const waitStaleLabel = 'قد لا يكون محدثاً';
+
+bool waitIsStale(DateTime updated, DateTime now) => now.difference(updated) > waitStaleAfter;
+
 String waitAgo(DateTime updated, DateTime now) {
   final minutes = now.difference(updated).inMinutes;
   if (minutes < 1) return 'قبل أقل من دقيقة';

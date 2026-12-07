@@ -40,6 +40,9 @@ dependencies:
   cloud_firestore: ^7.2.0
   firebase_auth: ^7.1.0
   url_launcher: ^6.3.1
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  workmanager: ^0.10.10
   image_picker: ^1.2.4
   flutter_soloud: ^5.5.0
   home_widget: ^0.10.0

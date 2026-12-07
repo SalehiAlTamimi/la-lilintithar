@@ -55,8 +55,11 @@ class AppRoutes {
   static const barberHub = '/waiting-updates/barbers';
   static const bankHub = '/waiting-updates/banks';
   static const telecom = '/waiting-updates/telecom';
+  static const civic = '/waiting-updates/civic';
 
   static String telecomCompany(String name) => '/waiting-updates/telecom/${Uri.encodeComponent(name)}';
+
+  static String civicService(String name) => '/waiting-updates/civic/${Uri.encodeComponent(name)}';
 
   static String washBoardPage(int page) => page <= 0 ? washBoard : '/waiting-updates/washes/page/$page';
 

@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/maps_link.dart';
 import '../data/wait_place.dart';
 import '../data/wait_store.dart';
 import '../routes.dart';
@@ -55,7 +57,7 @@ class WaitDetailsScreen extends StatelessWidget {
                                 children: [
                                   const Text('وقت الانتظار', style: TextStyle(fontSize: 16)),
                                   const SizedBox(height: 8),
-                                  Text(report?.waitLabel ?? '—', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                                  _WaitValue(report: report),
                                   const SizedBox(height: 18),
                                   const Text('آخر تحديث', style: TextStyle(fontSize: 16)),
                                   const SizedBox(height: 8),
@@ -63,13 +65,26 @@ class WaitDetailsScreen extends StatelessWidget {
                                   const SizedBox(height: 8),
                                   Text(
                                     report == null ? '—' : waitAgo(report.updatedAt, DateTime.now()),
-                                    style: const TextStyle(fontSize: 16),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: report != null && waitIsStale(report.updatedAt, DateTime.now()) ? const Color(0xFF9A9A9A) : Colors.black,
+                                    ),
                                   ),
+                                  if (report != null && waitIsStale(report.updatedAt, DateTime.now())) ...[
+                                    const SizedBox(height: 6),
+                                    const Text(waitStaleLabel, style: TextStyle(fontSize: 13, color: Color(0xFF9A9A9A))),
+                                  ],
                                   const SizedBox(height: 22),
                                   _Pill(
                                     label: 'تحديث الانتظار',
                                     color: kFlowGreen,
                                     onTap: () => Navigator.pushNamed(context, AppRoutes.waitUpdate, arguments: place),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _Pill(
+                                    label: 'افتح في الخرائط',
+                                    color: const Color(0xFF1A73E8),
+                                    onTap: () => _openMaps(place),
                                   ),
                                   const SizedBox(height: 14),
                                   _Pill(
@@ -218,6 +233,39 @@ class _WaitUpdateScreenState extends State<WaitUpdateScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _openMaps(WaitPlace place) async {
+  final uri = mapsSearchUri(
+    platform: defaultTargetPlatform,
+    placeName: place.placeName,
+    neighborhood: place.neighborhood,
+  );
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
+
+class _WaitValue extends StatelessWidget {
+  const _WaitValue({required this.report});
+
+  final WaitReport? report;
+
+  @override
+  Widget build(BuildContext context) {
+    final stale = report != null && waitIsStale(report!.updatedAt, DateTime.now());
+    return Opacity(
+      opacity: stale ? 0.55 : 1,
+      child: Text(
+        report?.waitLabel ?? '—',
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: stale ? const Color(0xFF9A9A9A) : Colors.black,
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/auth_service.dart';
 import 'data/catalog.dart';
 import 'data/favorite_store.dart';
+import 'data/local_alerts.dart';
 import 'data/wait_place.dart';
 import 'data/wallpaper_store.dart';
 import 'data/widget_nav.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   FavoriteStore.instance.ensureLoaded();
   WallpaperStore.instance.ensureLoaded();
   await WidgetSync.start();
+  await LocalNotes.start();
   runApp(const WaitingApp());
 }
 
@@ -107,6 +109,10 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
   final telecomCompany = RegExp(r'^/waiting-updates/telecom/(.+)$').firstMatch(name);
   if (telecomCompany != null) {
     return _screen(settings, TelecomNeighborhoodsScreen(company: Uri.decodeComponent(telecomCompany.group(1)!)));
+  }
+  final civicService = RegExp(r'^/waiting-updates/civic/(.+)$').firstMatch(name);
+  if (civicService != null) {
+    return _screen(settings, CivicDirectionsScreen(name: Uri.decodeComponent(civicService.group(1)!)));
   }
   final washPlacePage = RegExp(r'^/waiting-updates/washes/place/(.+)/page/(\d+)$').firstMatch(name);
   if (washPlacePage != null) {
@@ -222,6 +228,7 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     AppRoutes.barberHub => const BarberHubScreen(),
     AppRoutes.bankHub => const BankHubScreen(),
     AppRoutes.telecom => const TelecomHubScreen(),
+    AppRoutes.civic => const CivicHubScreen(),
     AppRoutes.waitingAreas => const WaitingAreasScreen(),
     AppRoutes.waitingNorth => const NorthRiyadhWaitingScreen(),
     AppRoutes.waitingWest => const WestRiyadhWaitingScreen(),

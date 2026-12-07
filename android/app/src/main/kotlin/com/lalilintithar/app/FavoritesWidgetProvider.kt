@@ -94,9 +94,13 @@ class FavoritesWidgetProvider : HomeWidgetProvider() {
             views.setViewVisibility(row.row, View.VISIBLE)
             views.setTextViewText(row.name, place.optString("title"))
             val label = place.optString("waitLabel")
-            views.setTextViewText(row.wait, if (label.isEmpty()) "لا يوجد تحديث" else label)
             val updated = if (place.isNull("updatedAt")) 0L else place.optLong("updatedAt")
-            views.setTextViewText(row.ago, if (updated <= 0L) "" else waitAgo(updated, now))
+            val stale = updated > 0L && label.isNotEmpty() && now - updated > STALE_AFTER_MS
+            views.setTextViewText(row.wait, if (label.isEmpty()) "لا يوجد تحديث" else label)
+            views.setTextColor(row.wait, context.getColor(if (stale) R.color.widget_muted else R.color.widget_green_dark))
+            val ago = if (updated <= 0L) "" else waitAgo(updated, now)
+            views.setTextViewText(row.ago, if (stale && ago.isNotEmpty()) "$ago · قد لا يكون محدثاً" else ago)
+            if (stale) views.setTextColor(row.ago, context.getColor(R.color.widget_muted))
             val id = place.optString("id")
             val uri = if (id.isEmpty()) openUri() else placeUri(id)
             views.setOnClickPendingIntent(row.row, launch(context, uri))
@@ -129,6 +133,7 @@ class FavoritesWidgetProvider : HomeWidgetProvider() {
 
     companion object {
         private const val SNAPSHOT_KEY = "favorites_snapshot"
+        private const val STALE_AFTER_MS = 2L * 60L * 60L * 1000L
 
         private val rows = arrayOf(
             Row(R.id.place_row_0, R.id.place_name_0, R.id.place_wait_0, R.id.place_ago_0),

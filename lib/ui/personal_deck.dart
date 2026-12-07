@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/favorite_store.dart';
+import '../data/local_alerts.dart';
 import '../data/wait_place.dart';
+import '../data/wait_store.dart';
 import '../data/week_plan_store.dart';
+import '../data/widget_sync.dart';
+import 'flow_scaffold.dart';
 import 'name_look.dart';
 import 'place_star.dart';
 
@@ -76,7 +80,7 @@ class _FavoriteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: FavoriteStore.instance,
+      listenable: Listenable.merge([FavoriteStore.instance, ShortWaitAlerts.instance, WidgetSync.revision]),
       builder: (context, _) {
         final places = FavoriteStore.instance.places;
         return DecoratedBox(
@@ -88,44 +92,38 @@ class _FavoriteCard extends StatelessWidget {
           child: Column(
             children: [
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.topRight,
-                      child: SizedBox(
-                        width: constraints.maxWidth,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              for (final place in places)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: InkWell(
-                                          onTap: () => openWait(context, place.wait),
-                                          child: Text(
-                                            place.neighborhood.isEmpty ? place.placeName : '${place.placeName} · ${place.neighborhood}',
-                                            textAlign: TextAlign.right,
-                                            style: placeNameStyle(place.placeName, size: 13),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      PlaceStar(place: place),
-                                    ],
-                                  ),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                  children: [
+                    for (final place in places)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => openWait(context, place.wait),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      place.neighborhood.isEmpty ? place.placeName : '${place.placeName} · ${place.neighborhood}',
+                                      textAlign: TextAlign.right,
+                                      style: placeNameStyle(place.placeName, size: 13),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    _WaitReadout(report: WidgetSync.reportFor(place.key)),
+                                  ],
                                 ),
-                            ],
-                          ),
+                              ),
+                            ),
+                            _ShortToggle(place: place),
+                            PlaceStar(place: place),
+                          ],
                         ),
                       ),
-                    );
-                  },
+                  ],
                 ),
               ),
               const ColoredBox(color: Color(0xFFD9D9D9), child: SizedBox(height: 18, width: double.infinity)),
@@ -133,6 +131,66 @@ class _FavoriteCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _WaitReadout extends StatelessWidget {
+  const _WaitReadout({required this.report});
+
+  final WaitReport? report;
+
+  @override
+  Widget build(BuildContext context) {
+    if (report == null || report!.waitLabel.isEmpty) {
+      return const Text('لا يوجد تحديث', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, color: Color(0xFF8A8A8A)));
+    }
+    final now = DateTime.now();
+    final stale = waitIsStale(report!.updatedAt, now);
+    final color = stale ? const Color(0xFF9A9A9A) : const Color(0xFF1E8F38);
+    return Opacity(
+      opacity: stale ? 0.7 : 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '${report!.waitLabel} · ${waitAgo(report!.updatedAt, now)}',
+            textAlign: TextAlign.right,
+            style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+          ),
+          if (stale) const Text(waitStaleLabel, textAlign: TextAlign.right, style: TextStyle(fontSize: 10, color: Color(0xFF9A9A9A))),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShortToggle extends StatelessWidget {
+  const _ShortToggle({required this.place});
+
+  final FavoritePlace place;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = ShortWaitAlerts.instance.armed(place);
+    return IconButton(
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+      tooltip: 'نبّهني إذا قصر الانتظار',
+      onPressed: () async {
+        final report = WidgetSync.reportFor(place.key);
+        final error = await ShortWaitAlerts.instance.toggle(place, currentLabel: report?.waitLabel);
+        if (!context.mounted || error == null) return;
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            content: Text(error, textAlign: TextAlign.center),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسنًا'))],
+          ),
+        );
+      },
+      icon: Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 16, color: on ? kFlowGreen : const Color(0xFF9A9A9A)),
     );
   }
 }
@@ -248,6 +306,13 @@ class _WeekPlanner extends StatefulWidget {
 class _WeekPlannerState extends State<_WeekPlanner> {
   String? _day;
   String? _slot;
+  String? _note;
+
+  @override
+  void initState() {
+    super.initState();
+    PlanReminder.instance.load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -260,6 +325,24 @@ class _WeekPlannerState extends State<_WeekPlanner> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ListenableBuilder(
+              listenable: PlanReminder.instance,
+              builder: (context, _) {
+                return SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('تذكير الخطة', textAlign: TextAlign.right),
+                  subtitle: const Text('الصباح 8:00 والليل 7:00 بتوقيت الرياض', textAlign: TextAlign.right),
+                  value: PlanReminder.instance.enabled,
+                  onChanged: (value) async {
+                    final error = await PlanReminder.instance.setEnabled(value);
+                    if (!mounted) return;
+                    setState(() => _note = error);
+                  },
+                );
+              },
+            ),
+            if (_note != null)
+              Text(_note!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Color(0xFF8E1515))),
             if (_day == null) ...[
               const Text('اختر اليوم', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),

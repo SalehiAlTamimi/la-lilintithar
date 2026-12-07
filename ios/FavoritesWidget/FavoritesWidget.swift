@@ -52,6 +52,11 @@ private struct WidgetPlace {
     var waitText: String {
         waitLabel.isEmpty ? "لا يوجد تحديث" : waitLabel
     }
+
+    func isStale(now: Date) -> Bool {
+        guard let updatedAt, !waitLabel.isEmpty else { return false }
+        return now.timeIntervalSince(updatedAt) > 2 * 60 * 60
+    }
 }
 
 private struct WidgetSnapshot {
@@ -70,7 +75,7 @@ private struct WidgetSnapshot {
                 WidgetPlace(id: "preview-1", title: "بارنز · الياسمين", waitLabel: "5-15 دقيقة", updatedAt: now.addingTimeInterval(-180)),
                 WidgetPlace(id: "preview-2", title: "ستاربكس · الملقا", waitLabel: "0-5 دقائق", updatedAt: now.addingTimeInterval(-60)),
                 WidgetPlace(id: "preview-3", title: "مغسلة السرعة · النرجس", waitLabel: "15-30 دقيقة", updatedAt: now.addingTimeInterval(-900)),
-                WidgetPlace(id: "preview-4", title: "بنك الرياض · حطين", waitLabel: "+30 دقيقة", updatedAt: now.addingTimeInterval(-3600)),
+                WidgetPlace(id: "preview-4", title: "بنك الرياض · حطين", waitLabel: "+30 دقيقة", updatedAt: now.addingTimeInterval(-3 * 3600)),
             ]
         )
     }
@@ -157,6 +162,7 @@ private struct PlaceRow: View {
     let now: Date
 
     var body: some View {
+        let stale = place.isStale(now: now)
         VStack(alignment: .leading, spacing: 1) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(place.title)
@@ -166,7 +172,8 @@ private struct PlaceRow: View {
                 Spacer(minLength: 4)
                 Text(place.waitText)
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(WidgetColors.greenDark)
+                    .foregroundStyle(stale ? WidgetColors.muted : WidgetColors.greenDark)
+                    .opacity(stale ? 0.65 : 1)
                     .lineLimit(1)
             }
             if !place.ago(now: now).isEmpty {
@@ -175,7 +182,14 @@ private struct PlaceRow: View {
                     .foregroundStyle(WidgetColors.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            if stale {
+                Text("قد لا يكون محدثاً")
+                    .font(.system(size: 10))
+                    .foregroundStyle(WidgetColors.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
+        .opacity(stale ? 0.72 : 1)
     }
 }
 
