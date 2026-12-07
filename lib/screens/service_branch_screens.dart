@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/catalog.dart';
 import '../data/favorite_store.dart';
 import '../data/service_branch_data.dart';
 import '../data/snapshot_lists.dart';
@@ -142,20 +143,6 @@ class BankHubScreen extends StatelessWidget {
   static const _hubRed = Color(0xFFB01C1C);
   static const _pillGray = Color(0xFFD6D6D6);
 
-  static const _labels = <String>[
-    'مصرف الراجحي',
-    'البنك الأهلي\nالسعودي',
-    'مصرف الإنماء',
-    'بنك الرياض',
-    'البنك العربي\nالوطني',
-    'بنك البلاد',
-    'بنك الأول',
-    'البنك الفرنسي',
-    'بنك الإمارات\nدبي الوطني',
-    'بنك ميم',
-    'بنك الكويت',
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -198,7 +185,7 @@ class BankHubScreen extends StatelessWidget {
                       right: 0,
                       child: Column(
                         children: [
-                          for (final label in _labels)
+                          for (final label in bankHubLabels)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 14),
                               child: Material(
@@ -274,33 +261,8 @@ class _HubReportDot extends StatelessWidget {
   }
 }
 
-const _telecomNeighborhoods = <String>[
-  'العليا',
-  'السليمانية',
-  'الملقا',
-  'حطين',
-  'العقيق',
-  'الياسمين',
-  'النرجس',
-  'الصحافة',
-  'قرطبة',
-  'الروضة',
-  'غرناطة',
-  'النسيم',
-  'الربوة',
-  'الشفا',
-  'السويدي',
-  'العريجاء',
-  'طويق',
-  'الرمال',
-  'المونسية',
-  'النهضة',
-];
-
 class TelecomHubScreen extends StatelessWidget {
   const TelecomHubScreen({super.key});
-
-  static const _companies = ['STC', 'Mobile', 'Zein'];
 
   @override
   Widget build(BuildContext context) {
@@ -333,7 +295,7 @@ class TelecomHubScreen extends StatelessWidget {
                       Expanded(
                         child: Column(
                           children: [
-                            for (final company in _companies) ...[
+                            for (final company in telecomCompanies) ...[
                               Material(
                                 color: const Color(0xFFD6D6D6),
                                 borderRadius: BorderRadius.circular(20),
@@ -415,7 +377,7 @@ class TelecomNeighborhoodsScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ink),
                 ),
                 const SizedBox(height: 28),
-                for (final neighborhood in _telecomNeighborhoods)
+                for (final neighborhood in telecomNeighborhoods)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Row(
@@ -486,7 +448,7 @@ class BankListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pages = snapshotBankPages[_bankStorageKey(name)] ?? const [SnapshotColumns([])];
+    final pages = snapshotBankPages[bankStorageKey(name)] ?? const [SnapshotColumns([])];
     final index = page.clamp(0, pages.length - 1);
     return _ServiceList(
       heading: 'بنوك',
@@ -870,10 +832,121 @@ List<String> _visibleLines(List<String> lines) {
   return out;
 }
 
-String _bankStorageKey(String name) {
-  return switch (name) {
-    'بنك الكويت' => 'بنك الكويت الوطني',
-    'البنك الفرنسي' => 'البنك السعودي الفرنسي',
-    _ => name,
-  };
+class CivicHubScreen extends StatelessWidget {
+  const CivicHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SizedBox(
+            width: 402,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          civicCategory,
+                          textAlign: TextAlign.right,
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _TelecomBack(onTap: () => Navigator.pop(context)),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  for (final name in civicServices) ...[
+                    Material(
+                      color: const Color(0xFFD6D6D6),
+                      borderRadius: BorderRadius.circular(20),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.civicService(name)),
+                        child: SizedBox(
+                          width: 220,
+                          height: 44,
+                          child: Center(
+                            child: Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CivicDirectionsScreen extends StatelessWidget {
+  const CivicDirectionsScreen({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SizedBox(
+            width: 402,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(28, 28, 28, 28),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _TelecomBack(onTap: () => Navigator.pop(context)),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'الإنتظار',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800, height: 1),
+                ),
+                const SizedBox(height: 8),
+                Text(name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 8),
+                const Text(
+                  'اختر الاتجاه',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: Color(0xFF6B6B6B)),
+                ),
+                const SizedBox(height: 28),
+                for (final direction in riyadhDirections)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => openWait(
+                              context,
+                              WaitPlace(category: civicCategory, district: '', neighborhood: direction, placeName: name),
+                            ),
+                            child: Text(direction, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, height: 1.3)),
+                          ),
+                        ),
+                        PlaceStar(
+                          place: FavoritePlace(category: civicCategory, district: '', neighborhood: direction, placeName: name),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

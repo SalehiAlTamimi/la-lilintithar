@@ -6,7 +6,9 @@ import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'favorite_store.dart';
+import 'local_alerts.dart';
 import 'wait_store.dart';
+import 'week_plan_store.dart';
 import 'widget_nav.dart';
 import 'widget_snapshot.dart';
 
@@ -18,6 +20,12 @@ class WidgetSync {
   static final List<Object> _kept = [];
   static final Map<String, StreamSubscription<WaitReport?>> _subs = {};
   static final Map<String, WaitReport?> _reports = {};
+
+  /// Bumps when a favorite's wait changes, so the in-app list can read [reportFor]
+  /// instead of opening a second Firestore listener.
+  static final revision = ValueNotifier<int>(0);
+
+  static WaitReport? reportFor(String key) => _reports[key];
 
   static bool get _signedIn => Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null;
 
@@ -39,6 +47,8 @@ class WidgetSync {
   }
 
   static Future<void> onResume() async {
+    await LocalNotes.markForeground();
+    await PlanReminder.instance.reschedule();
     if (!FavoriteStore.instance.ready) return;
     await FavoriteStore.instance.reload();
   }
@@ -51,8 +61,15 @@ class WidgetSync {
         skipCurrent = false;
         return;
       }
-      unawaited(FavoriteStore.instance.ensureLoaded());
+      unawaited(_onAccount());
     }));
+  }
+
+  static Future<void> _onAccount() async {
+    await FavoriteStore.instance.ensureLoaded();
+    await WeekPlanStore.instance.ensureLoaded();
+    await ShortWaitAlerts.instance.reloadForAuth();
+    await PlanReminder.instance.reloadForAuth();
   }
 
   static void _listenForClicks() {
@@ -88,7 +105,9 @@ class WidgetSync {
     for (final place in places) {
       _subs[place.key] = WaitStore.watch(place.wait).listen((report) {
         _reports[place.key] = report;
+        revision.value++;
         _schedulePublish();
+        unawaited(ShortWaitAlerts.instance.consider(place, report?.waitLabel));
       }, onError: (Object _, StackTrace _) {});
     }
   }

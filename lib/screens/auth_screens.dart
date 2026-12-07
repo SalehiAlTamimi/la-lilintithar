@@ -552,6 +552,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   String? _note;
+  bool _ok = false;
   bool _busy = false;
 
   @override
@@ -564,16 +565,23 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _enter() async {
     final email = _email.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _note = 'اكتب بريدًا صحيحًا');
+      setState(() {
+        _ok = false;
+        _note = 'اكتب بريدًا صحيحًا';
+      });
       return;
     }
     if (_password.text.isEmpty) {
-      setState(() => _note = 'اكتب كلمة المرور');
+      setState(() {
+        _ok = false;
+        _note = 'اكتب كلمة المرور';
+      });
       return;
     }
     setState(() {
       _busy = true;
       _note = null;
+      _ok = false;
     });
     final error = await AuthService.signIn(email: email, password: _password.text);
     if (!mounted) return;
@@ -605,6 +613,22 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
+  Future<void> _resetPassword() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _note = null;
+      _ok = false;
+    });
+    final error = await AuthService.sendPasswordReset(_email.text);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _ok = error == null;
+      _note = error ?? 'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -622,9 +646,19 @@ class _SignInScreenState extends State<SignInScreen> {
             const Text('كلمة المرور:', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
             const SizedBox(height: 8),
             _GrayInput(controller: _password, hint: 'كلمة المرور', obscure: true),
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: _busy ? null : _resetPassword,
+                child: const Text('نسيت كلمة المرور؟', style: TextStyle(fontSize: 13, color: Color(0xFF2E9AD6))),
+              ),
+            ),
             if (_note != null) ...[
-              const SizedBox(height: 10),
-              Text(_note!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Color(0xFF8E1515))),
+              Text(
+                _note!,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: _ok ? const Color(0xFF1E8F38) : const Color(0xFF8E1515)),
+              ),
             ],
             const SizedBox(height: 22),
             _GreenBar(label: _busy ? '...' : 'دخول', onTap: _busy ? () {} : _enter),

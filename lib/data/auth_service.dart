@@ -54,6 +54,23 @@ class AuthService {
     return FirebaseAuth.instance.currentUser?.emailVerified ?? false;
   }
 
+  /// Null when Firebase accepted the reset email. Otherwise a short Arabic message.
+  static Future<String?> sendPasswordReset(String email) async {
+    final trimmed = email.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmed)) {
+      return 'اكتب بريدًا صحيحًا';
+    }
+    if (!ready) return 'تعذر إرسال الرابط';
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: trimmed);
+      return null;
+    } on FirebaseAuthException catch (error) {
+      return _resetMessage(error.code);
+    } catch (_) {
+      return 'تعذر إرسال رابط إعادة التعيين';
+    }
+  }
+
   static Future<String?> resendVerification() async {
     final current = user;
     if (current == null) return 'سجل الدخول أولاً';
@@ -72,6 +89,16 @@ class AuthService {
     await FirebaseAuth.instance.signOut();
     await FavoriteStore.instance.ensureLoaded();
     await WallpaperStore.instance.ensureLoaded();
+  }
+
+  static String _resetMessage(String code) {
+    return switch (code) {
+      'invalid-email' || 'missing-email' => 'البريد غير صحيح',
+      'user-not-found' => 'لا يوجد حساب بهذا البريد',
+      'too-many-requests' => 'محاولات كثيرة. حاول لاحقًا',
+      'network-request-failed' => 'تعذر الاتصال',
+      _ => 'تعذر إرسال رابط إعادة التعيين',
+    };
   }
 
   static String _message(String code) {

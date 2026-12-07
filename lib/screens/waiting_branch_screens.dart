@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/catalog.dart';
+import '../data/fastest_branch_data.dart';
 import '../data/fastest_trucks.dart';
 import '../data/favorite_store.dart';
+import '../data/north_board_places.dart';
+import '../data/snapshot_lists.dart';
 import '../data/wait_place.dart';
 import '../routes.dart';
 import '../ui/flow_scaffold.dart';
@@ -11,6 +15,7 @@ import '../ui/place_star.dart';
 part 'north_food_truck_screens.dart';
 part 'north_cafe_screens.dart';
 part 'copied_area_lists.dart';
+part 'place_search.dart';
 
 /// iPhone 16 & 17 Pro - 4. Home "تحديثات الانتظار" navigates here.
 class WaitingUpdatesScreen extends StatefulWidget {
@@ -21,10 +26,19 @@ class WaitingUpdatesScreen extends StatefulWidget {
 }
 
 class _WaitingUpdatesScreenState extends State<WaitingUpdatesScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
   @override
   void initState() {
     super.initState();
     FavoriteStore.instance.ensureLoaded();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   @override
@@ -59,7 +73,25 @@ class _WaitingUpdatesScreenState extends State<WaitingUpdatesScreen> {
                       _TextBack(onTap: () => popToHome(context)),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _search,
+                    onChanged: (value) => setState(() => _query = value.trim()),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 14),
+                    decoration: const InputDecoration(
+                      hintText: 'ابحث بالاسم',
+                      filled: true,
+                      fillColor: Color(0xFFD9D9D9),
+                      isDense: true,
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_query.isNotEmpty)
+                    Expanded(child: _PlaceSearchResults(query: _query))
+                  else ...[
                   _WideGreen(
                     label: 'مطاعم , مقاهي , فود تركس',
                     onTap: () => Navigator.pushNamed(context, AppRoutes.waitingAreas),
@@ -112,6 +144,14 @@ class _WaitingUpdatesScreenState extends State<WaitingUpdatesScreen> {
                       onTap: () => Navigator.pushNamed(context, AppRoutes.telecom),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _SmallChip(
+                      label: civicCategory,
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.civic),
+                    ),
+                  ),
                   const SizedBox(height: 22),
                   const Align(
                     alignment: Alignment.centerRight,
@@ -119,6 +159,7 @@ class _WaitingUpdatesScreenState extends State<WaitingUpdatesScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Expanded(child: PersonalDeck()),
+                  ],
                 ],
               ),
             ),
