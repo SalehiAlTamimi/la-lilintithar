@@ -100,6 +100,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
   int? _hover;
   final Map<int, double> _seenHp = {};
   final Map<int, double> _seenRing = {};
+  final Map<int, double> _flashUntil = {};
   final List<_Pop> _pops = [];
   int? _selected;
   String? _note;
@@ -179,6 +180,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
       final prev = _seenHp[unit.id];
       if (prev != null && unit.hp < prev - 1) {
         _pops.add(_Pop(unit.x, unit.y, 0.55, '${(prev - unit.hp).round()}', 1));
+        _flashUntil[unit.id] = sim.time + 0.14;
         if (unit.king || prev - unit.hp > 160) _shake = math.max(_shake, unit.king ? 0.55 : 0.28);
       }
       if (prev != null && prev > 0 && !unit.alive) {
@@ -193,6 +195,20 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
         }
         _seenRing[unit.team] = sim.ring[unit.team];
       }
+    }
+  }
+
+  void _noteRemoteHits(Map<dynamic, dynamic> raw) {
+    final units = raw['units'];
+    if (units is! List) return;
+    for (final item in units) {
+      if (item is! Map) continue;
+      final id = (item['id'] as num?)?.toInt();
+      final hp = (item['hp'] as num?)?.toDouble();
+      if (id == null || hp == null) continue;
+      final prev = _seenHp[id];
+      if (prev != null && hp < prev - 1) _flashUntil[id] = _clock + 0.14;
+      _seenHp[id] = hp;
     }
   }
 
@@ -233,6 +249,7 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
       final raw = data['snap'];
       if (raw is Map) {
         _remote = Map<String, dynamic>.from(raw);
+        _noteRemoteHits(raw);
         final stamp = (raw['t'] as num?)?.toDouble();
         if (stamp != null && stamp != _heardAt) {
           _heardAt = stamp;
@@ -671,16 +688,60 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
     );
   }
 
+  /// Strike and a few flight frames are drawn smaller on the same canvas.
+  /// Scale them back to the side pose so the body does not jump.
+  static const _poseFit = <String, double>{
+    'rino_strike': 1.25,
+    'mira_strike': 1.10,
+    'kaito_windup': 1.06,
+    'kaito_strike': 1.32,
+    'yuna_strike': 1.11,
+    'haru_strike': 1.06,
+    'sora_strike': 1.29,
+    'daichi_strike': 1.25,
+    'aoi_strike': 1.08,
+    'shin_strike': 1.27,
+    'hana_strike': 1.55,
+    'ryo_strike': 1.26,
+    'nari_strike': 1.27,
+    'toka_strike': 1.34,
+    'kumo_strike': 1.15,
+    'ren_strike': 1.29,
+    'mio_strike': 1.36,
+    'yoru_strike': 1.29,
+    'paper_windup': 1.24,
+    'paper_strike': 1.29,
+    'swallow_down': 1.31,
+    'swallow_up': 1.63,
+  };
+
+  /// Pose frame for a unit: wind-up then strike inside the 0.34s attack window,
+  /// _down / _up while walking mostly toward / away from the camera, otherwise the side sprite
+  /// (mirrored by `flip`). Buildings only have the one front image.
+  String _frame(_Actor a, double attack) {
+    if (a.building) return a.sprite;
+    if (attack > 0.62) return '${a.sprite}_windup';
+    if (attack > 0.12) return '${a.sprite}_strike';
+    final s = math.sin(a.face);
+    if (a.moving && s > 0.72) return '${a.sprite}_down';
+    if (a.moving && s < -0.72) return '${a.sprite}_up';
+    return a.sprite;
+  }
+
   Widget _unit(Offset at, _Actor actor, Size field, double clock) {
     final mini = actor.sprite == 'swallow' || actor.sprite == 'paper';
     final width = (mini ? 46.0 : (actor.building ? 70.0 : 64.0)) * (0.78 + 0.28 * (actor.y / 100));
     final flip = math.cos(actor.face) < 0 ? -1.0 : 1.0;
     final step = actor.moving ? math.sin(clock * 12 + actor.id) : 0.0;
     final attack = (actor.attack / 0.34).clamp(0.0, 1.0);
+    final frame = _frame(actor, attack);
+    final sideFrame = !frame.endsWith('_down') && !frame.endsWith('_up');
+    final flashing = (_flashUntil[actor.id] ?? 0) > clock;
     final age = (clock - actor.born).clamp(0.0, 2.0);
     final drop = age < 0.42 ? Curves.elasticOut.transform(age / 0.42) : 1.0;
-    final sx = (1 + step * 0.07 - attack * 0.08) * drop;
-    final sy = (1 - step * 0.07 + attack * 0.1) * drop;
+    final fit = _poseFit[frame] ?? 1.0;
+    final sx = (1 + step * 0.07 - attack * 0.08) * drop * fit;
+    final sy = (1 - step * 0.07 + attack * 0.1) * drop * fit;
     final lean = flip * (actor.moving ? 0.05 : 0.02) + flip * attack * 0.12;
     return Positioned(
       left: at.dx - width / 2 + flip * attack * 10,
@@ -691,12 +752,29 @@ class _BattleScreenState extends State<BattleScreen> with SingleTickerProviderSt
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: [
+          if (age < 0.5)
+            Positioned(
+              bottom: 0,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: (1 - age / 0.5) * 0.7,
+                  child: Container(
+                    width: width * (0.35 + 1.1 * age / 0.5),
+                    height: width * (0.10 + 0.14 * age / 0.5),
+                    decoration: BoxDecoration(color: const Color(0xFFFFF3DC), borderRadius: BorderRadius.circular(width)),
+                  ),
+                ),
+              ),
+            ),
           Transform(
             alignment: Alignment.bottomCenter,
             transform: Matrix4.identity()
               ..rotateZ(lean.clamp(-0.18, 0.18))
-              ..scaleByDouble(flip * sx, sy, 1, 1),
-            child: Image.asset('assets/arena/match3d/${actor.sprite}.png', width: width, height: width, fit: BoxFit.contain),
+              ..scaleByDouble((sideFrame ? flip : 1.0) * sx, sy, 1, 1),
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(Colors.white.withValues(alpha: flashing ? 0.55 : 0.0), BlendMode.srcATop),
+              child: Image.asset('assets/arena/match3d/$frame.png', width: width, height: width, fit: BoxFit.contain, gaplessPlayback: true),
+            ),
           ),
           if (attack > 0.05)
             Positioned(
