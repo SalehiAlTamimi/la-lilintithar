@@ -36,6 +36,21 @@ void main() {
     expect(sim.deploy(0, 0, 50, 20), isNotNull);
   });
 
+  test('a lone unit marches up its lane before turning toward the king', () {
+    final sim = BattleSim(playerDeck: arenaStarterDeck, enemyDeck: arenaBotDeck, seed: 3);
+    sim.ki[0] = 10;
+    sim.hand[0][0] = 'rino';
+    expect(sim.deploy(0, 0, 30, 70), isNull);
+    final unit = sim.units.last;
+    for (var i = 0; i < 12; i++) {
+      sim.step(0.25);
+    }
+    expect(unit.alive, isTrue);
+    expect(unit.y, lessThan(62));
+    expect(unit.y, greaterThan(40));
+    expect((unit.x - 30).abs(), lessThan(4));
+  });
+
   test('an unanswered push destroys the enemy king', () {
     final sim = BattleSim(playerDeck: arenaStarterDeck, enemyDeck: arenaBotDeck, seed: 4);
     var steps = 0;
@@ -113,13 +128,22 @@ void main() {
     await tester.tap(find.text('الراية'));
     await tester.pump();
     expect(find.text('لون الراية'), findsOneWidget);
+    expect(find.text('منظر الراية'), findsOneWidget);
+    await tester.ensureVisible(find.text('سماء هادئة'));
+    await tester.pump();
+    await tester.tap(find.text('سماء هادئة'));
+    await tester.pump();
+    final preview = tester.widget<AnimatedContainer>(find.byKey(const Key('arena-banner-preview')));
+    final decoration = preview.decoration! as BoxDecoration;
+    expect((decoration.image!.image as AssetImage).assetName, 'assets/arena/banners/01_pastel_sky.jpg');
+    expect((await SharedPreferences.getInstance()).getString('arena_banner_art_local'), 'pastel_sky');
     await tester.tap(find.text('المعركة'));
     await tester.pump();
     await tester.tap(find.byKey(const Key('arena-start')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('ضد حارس الساحة'), findsOneWidget);
-    expect(find.text('سلسلة الانتصارات: ٠'), findsWidgets);
+    expect(find.text('🔥 ٠'), findsWidgets);
     await tester.tap(find.text('هارو').first);
     await tester.pump();
     await tester.tapAt(const Offset(210, 480));

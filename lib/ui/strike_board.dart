@@ -195,7 +195,7 @@ class _EmptyAppIcon extends StatelessWidget {
             height: side,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(side * 0.22),
-              child: Image.asset('assets/arena/icon.png', fit: BoxFit.cover),
+              child: Image.asset('assets/arena/game_icon_256.png', fit: BoxFit.cover),
             ),
           ),
         );

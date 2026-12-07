@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'arena_catalog.dart';
 
@@ -75,6 +76,23 @@ class ArenaRepository {
   String? get uid {
     if (!online) return 'local';
     return FirebaseAuth.instance.currentUser?.uid;
+  }
+
+  /// Personal banner art stays on this phone. It is not a Firestore field.
+  Future<String> loadBannerArt() async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString('arena_banner_art_${uid ?? 'local'}') ?? '';
+    return arenaBannerArtById(id) == null ? '' : id;
+  }
+
+  Future<void> saveBannerArt(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'arena_banner_art_${uid ?? 'local'}';
+    if (arenaBannerArtById(id) == null) {
+      await prefs.remove(key);
+      return;
+    }
+    await prefs.setString(key, id);
   }
 
   DocumentReference<Map<String, dynamic>>? get _doc {

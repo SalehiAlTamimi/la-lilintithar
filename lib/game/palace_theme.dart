@@ -214,12 +214,85 @@ class PalaceNav extends StatelessWidget {
   }
 }
 
+class CardFaceCropSpec {
+  const CardFaceCropSpec(this.alignment, this.zoom);
+
+  final Alignment alignment;
+  final double zoom;
+}
+
+/// Head-and-shoulders window into the existing full-body art. Offsets are in
+/// image space so each face lands in the middle of the card.
+const cardFaceCrops = <String, CardFaceCropSpec>{
+  'rino': CardFaceCropSpec(Alignment(-0.05, -0.42), 2.45),
+  'mira': CardFaceCropSpec(Alignment(-0.04, -0.43), 2.45),
+  'kaito': CardFaceCropSpec(Alignment(-0.05, -0.39), 2.45),
+  'yuna': CardFaceCropSpec(Alignment(-0.03, -0.41), 2.45),
+  'haru': CardFaceCropSpec(Alignment(-0.02, -0.38), 2.45),
+  'sora': CardFaceCropSpec(Alignment(-0.07, -0.41), 2.45),
+  'daichi': CardFaceCropSpec(Alignment(-0.09, -0.44), 2.45),
+  'aoi': CardFaceCropSpec(Alignment(-0.05, -0.38), 2.45),
+  'shin': CardFaceCropSpec(Alignment(-0.06, -0.38), 2.45),
+  'hana': CardFaceCropSpec(Alignment(0, -0.41), 2.45),
+  'ryo': CardFaceCropSpec(Alignment(-0.18, -0.42), 2.45),
+  'nari': CardFaceCropSpec(Alignment(-0.04, -0.39), 2.45),
+  'toka': CardFaceCropSpec(Alignment(-0.14, -0.42), 2.45),
+  'kumo': CardFaceCropSpec(Alignment(-0.02, -0.42), 2.45),
+  'ren': CardFaceCropSpec(Alignment(-0.02, -0.43), 2.45),
+  'mio': CardFaceCropSpec(Alignment(-0.19, -0.17), 2.45),
+  'yoru': CardFaceCropSpec(Alignment(-0.09, -0.40), 2.45),
+  'sena': CardFaceCropSpec(Alignment(0, -0.39), 2.45),
+  'bow': CardFaceCropSpec(Alignment(0.02, -0.20), 1.9),
+  'cannon': CardFaceCropSpec(Alignment(-0.04, -0.12), 1.85),
+  'nest': CardFaceCropSpec(Alignment(0, -0.16), 1.85),
+  'gate': CardFaceCropSpec(Alignment(0, 0.05), 1.6),
+  'dew': CardFaceCropSpec(Alignment(0.01, 0.02), 1.7),
+};
+
+class CardFaceCrop extends StatelessWidget {
+  const CardFaceCrop({required this.card, super.key});
+
+  final ArenaCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final crop = cardFaceCrops[card.id] ?? const CardFaceCropSpec(Alignment(0, -0.4), 2.45);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final h = constraints.maxHeight;
+        if (!w.isFinite || !h.isFinite || w <= 0 || h <= 0) {
+          return Image.asset(card.asset, fit: BoxFit.cover);
+        }
+        final side = math.max(w, h);
+        final fx = (crop.alignment.x + 1) / 2 * side;
+        final fy = (crop.alignment.y + 1) / 2 * side;
+        return ClipRect(
+          child: Transform(
+            alignment: Alignment.topLeft,
+            transform: Matrix4.identity()
+              ..translateByDouble(w / 2, h / 2, 0, 1)
+              ..scaleByDouble(crop.zoom, crop.zoom, 1, 1)
+              ..translateByDouble(-fx, -fy, 0, 1),
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Image.asset(card.asset, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class PalaceCard extends StatelessWidget {
-  const PalaceCard({required this.card, this.locked = false, this.dim = false, this.onTap, super.key});
+  const PalaceCard({required this.card, this.locked = false, this.dim = false, this.portrait = false, this.onTap, super.key});
 
   final ArenaCard card;
   final bool locked;
   final bool dim;
+  final bool portrait;
   final VoidCallback? onTap;
 
   @override
@@ -241,7 +314,9 @@ class PalaceCard extends StatelessWidget {
             boxShadow: [BoxShadow(color: border.withValues(alpha: 0.25), blurRadius: 6)],
             color: Palace.obsidian,
           ),
-          child: Stack(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Stack(
             children: [
               Column(
                 children: [
@@ -254,7 +329,7 @@ class PalaceCard extends StatelessWidget {
                       child: Text(arenaDigits(card.ki), style: arenaText(size: 9, color: ArenaColors.ki)),
                     ),
                   ),
-                  Expanded(child: Image.asset(card.asset, fit: BoxFit.contain)),
+                  Expanded(child: portrait ? CardFaceCrop(card: card) : Image.asset(card.asset, fit: BoxFit.contain)),
                   Text(card.nameAr, maxLines: 1, overflow: TextOverflow.ellipsis, style: arenaText(size: 10)),
                   const SizedBox(height: 3),
                 ],
@@ -262,6 +337,7 @@ class PalaceCard extends StatelessWidget {
               if (locked) const Center(child: Icon(Icons.lock, color: Palace.gold, size: 22)),
               if (rarity == CardRarity.exclusive) const Positioned(top: 2, right: 2, child: Icon(Icons.star, color: Color(0xFFB388FF), size: 12)),
             ],
+            ),
           ),
         ),
       ),

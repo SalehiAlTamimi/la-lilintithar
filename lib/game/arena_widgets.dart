@@ -73,11 +73,6 @@ class ArenaHud extends StatelessWidget {
       height: 74,
       child: Stack(
         children: [
-          Positioned(
-            left: 8,
-            top: 8,
-            child: Text('سلسلة الانتصارات: ${arenaDigits(streak)}', style: arenaText(size: 14, color: ArenaColors.gold)),
-          ),
           if (center != null)
             Positioned(
               left: 0,
@@ -103,9 +98,19 @@ class ArenaHud extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(nickname, style: arenaText(size: 14, color: Colors.white)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 120),
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(nickname, maxLines: 1, overflow: TextOverflow.ellipsis, style: arenaText(size: 14, color: Colors.white)),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text('🔥 ${arenaDigits(streak)}', style: arenaText(size: 14, color: const Color(0xFFFFC9A0))),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 ArenaExitIcon(onTap: onExit),
