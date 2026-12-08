@@ -1,0 +1,8 @@
+{
+  "_note": "M1 placeholders. Full script (Russian VO + Arabic subtitles) arrives in M3. Rakan's lines are text-only.",
+  "m1_start": { "speaker": "راكان", "ar": "وين راح شامل؟ لازم أطلع غرفة المراقبة فوق الدرج." },
+  "m1_room": { "speaker": "راكان", "ar": "الكاميرات شغالة... أي أنبوب ينكسر لازم أروح أصلحه." },
+  "m1_pipe": { "speaker": "راكان", "ar": "أسمع صوت بخار... في أنبوب انكسر! أشوفه في الكاميرا." },
+  "m1_fixed": { "speaker": "راكان", "ar": "تمام، سكّرته. باقي الليل طويل." },
+  "m1_hint_fix": { "ar": "اضغط مطوّلاً على «إصلاح» ١٠ ثوانٍ" }
+}

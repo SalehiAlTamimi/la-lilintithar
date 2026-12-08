@@ -1,0 +1,861 @@
+{
+ "game": "ليالي الرصاص | نوتشى سفينتسا",
+ "version": 1,
+ "subtitle_style": {
+  "color": "#FFD84A",
+  "outline": "#000000",
+  "dir": "rtl",
+  "position": "bottom"
+ },
+ "time_note": "start = seconds from the start of that scene (mess_hall/greeting/myth run as one continuous intro timeline). Night lines are triggered by the in-game clock (field 'time').",
+ "cue_note": "cues[].t = seconds from line start; drive face/beard/body animation.",
+ "characters": {
+  "petrovich": {
+   "ar": "بتروفيتش",
+   "ru": "Петрович",
+   "desc": "Old welder, gravelly and slow, warm grandpa energy",
+   "model": "dmitri",
+   "pitch": 0.86,
+   "tempo": 0.97
+  },
+  "grisha": {
+   "ar": "غريشا",
+   "ru": "Гриша",
+   "desc": "Skinny joker, high and quick",
+   "model": "denis",
+   "pitch": 1.08,
+   "tempo": 1.02
+  },
+  "misha": {
+   "ar": "ميشا",
+   "ru": "Миша",
+   "desc": "Big guy, very deep, the loudest laugher",
+   "model": "denis",
+   "pitch": 0.8,
+   "tempo": 1.0
+  },
+  "sanych": {
+   "ar": "سانيتش",
+   "ru": "Саныч",
+   "desc": "Shift foreman, dry deadpan, slow and flat",
+   "model": "dmitri",
+   "pitch": 0.97,
+   "tempo": 0.94
+  },
+  "lyosha": {
+   "ar": "ليوشا",
+   "ru": "Лёша",
+   "desc": "Young apprentice, bright and nasal, a bit nervous",
+   "model": "dmitri",
+   "pitch": 1.07,
+   "tempo": 1.04
+  },
+  "shamil": {
+   "ar": "شامل",
+   "ru": "Шамиль",
+   "desc": "Rakan's friend: tall, bearded, deep, loud and warm; slight room reverb",
+   "model": "denis",
+   "pitch": 0.88,
+   "tempo": 0.98
+  },
+  "commander": {
+   "ar": "القائد",
+   "ru": "Командир",
+   "desc": "Factory commander: clear, firm, barking orders",
+   "model": "dmitri",
+   "pitch": 0.92,
+   "tempo": 1.0
+  },
+  "lost_worker": {
+   "ar": "عامل بعيد",
+   "ru": "Рабочий",
+   "desc": "Distant lost worker calling for help, shaky and crying, far away",
+   "model": "denis",
+   "pitch": 1.05,
+   "tempo": 0.92
+  }
+ },
+ "lines": [
+  {
+   "id": "J1_1",
+   "scene": "mess_hall",
+   "joke": "J1",
+   "topic": "canteen food",
+   "speaker": "grisha",
+   "speaker_ar": "غريشا",
+   "ru": "Тамара, а почему компот солёный?",
+   "ar": "يا تمارا، ليش العصير مالح؟",
+   "audio": "vo_j1_1.m4a",
+   "duration": 2.06,
+   "start": 1.5,
+   "pause_after": 0.35,
+   "positional": true,
+   "lufs": -17.7,
+   "true_peak_dbtp": -2.9,
+   "bytes": 13451
+  },
+  {
+   "id": "J1_2",
+   "scene": "mess_hall",
+   "joke": "J1",
+   "topic": "canteen food",
+   "speaker": "petrovich",
+   "speaker_ar": "بتروفيتش",
+   "ru": "Это не компот, сынок. Это суп. Компот будет завтра.",
+   "ar": "هذا مو عصير يا ولدي... هذي شوربة. العصير بكرة.",
+   "audio": "vo_j1_2.m4a",
+   "duration": 4.71,
+   "start": 3.91,
+   "pause_after": 0.0,
+   "positional": true,
+   "laugh_after": {
+    "audio": "sfx_laugh_j1.m4a",
+    "duration": 5.59,
+    "offset": 0.15,
+    "start": 8.77
+   },
+   "lufs": -16.0,
+   "true_peak_dbtp": -2.8,
+   "bytes": 28673
+  },
+  {
+   "id": "J2_1",
+   "scene": "mess_hall",
+   "joke": "J2",
+   "topic": "cold workshop",
+   "speaker": "lyosha",
+   "speaker_ar": "ليوشا",
+   "ru": "Саныч! На заводе минус двадцать! Когда отопление включат?",
+   "ar": "سانيتش، المصنع تحت الصفر بعشرين! متى يشغلون التدفئة؟",
+   "audio": "vo_j2_1.m4a",
+   "duration": 4.45,
+   "start": 13.36,
+   "pause_after": 0.4,
+   "positional": true,
+   "lufs": -16.6,
+   "true_peak_dbtp": -1.7,
+   "bytes": 27492
+  },
+  {
+   "id": "J2_2",
+   "scene": "mess_hall",
+   "joke": "J2",
+   "topic": "cold workshop",
+   "speaker": "sanych",
+   "speaker_ar": "سانيتش",
+   "ru": "Начальник сказал: когда станет холодно.",
+   "ar": "المدير قال: لما يبرد الجو.",
+   "audio": "vo_j2_2.m4a",
+   "duration": 2.51,
+   "start": 18.21,
+   "pause_after": 0.0,
+   "positional": true,
+   "laugh_after": {
+    "audio": "sfx_laugh_j2.m4a",
+    "duration": 5.59,
+    "offset": 0.15,
+    "start": 20.87
+   },
+   "lufs": -18.1,
+   "true_peak_dbtp": -2.0,
+   "bytes": 16493
+  },
+  {
+   "id": "J3_1",
+   "scene": "mess_hall",
+   "joke": "J3",
+   "topic": "the old machine",
+   "speaker": "misha",
+   "speaker_ar": "ميشا",
+   "ru": "У этого станка инструкция на трёх языках.",
+   "ar": "هالمكينة لها كتالوج بثلاث لغات.",
+   "audio": "vo_j3_1.m4a",
+   "duration": 2.63,
+   "start": 25.46,
+   "pause_after": 0.3,
+   "positional": true,
+   "lufs": -17.5,
+   "true_peak_dbtp": -0.9,
+   "bytes": 16636
+  },
+  {
+   "id": "J3_2",
+   "scene": "mess_hall",
+   "joke": "J3",
+   "topic": "the old machine",
+   "speaker": "sanych",
+   "speaker_ar": "سانيتش",
+   "ru": "И ни один язык ему не помогает.",
+   "ar": "وولا لغة منهم نفعتها.",
+   "audio": "vo_j3_2.m4a",
+   "duration": 2.12,
+   "start": 28.39,
+   "pause_after": 0.0,
+   "positional": true,
+   "laugh_after": {
+    "audio": "sfx_laugh_j3.m4a",
+    "duration": 5.09,
+    "offset": 0.15,
+    "start": 30.66
+   },
+   "lufs": -17.1,
+   "true_peak_dbtp": -2.2,
+   "bytes": 14036
+  },
+  {
+   "id": "J4_1",
+   "scene": "mess_hall",
+   "joke": "J4",
+   "topic": "snoring / family",
+   "speaker": "grisha",
+   "speaker_ar": "غريشا",
+   "ru": "Жена говорит, я так храплю, что соседи стучат в стену.",
+   "ar": "زوجتي تقول شخيري يخلي الجيران يدقون الجدار.",
+   "audio": "vo_j4_1.m4a",
+   "duration": 3.48,
+   "start": 34.75,
+   "pause_after": 0.3,
+   "positional": true,
+   "lufs": -16.3,
+   "true_peak_dbtp": -2.3,
+   "bytes": 22764
+  },
+  {
+   "id": "J4_2",
+   "scene": "mess_hall",
+   "joke": "J4",
+   "topic": "snoring / family",
+   "speaker": "misha",
+   "speaker_ar": "ميشا",
+   "ru": "И что ты сделал?",
+   "ar": "وش سويت؟",
+   "audio": "vo_j4_2.m4a",
+   "duration": 1.11,
+   "start": 38.53,
+   "pause_after": 0.3,
+   "positional": true,
+   "lufs": -16.6,
+   "true_peak_dbtp": -3.0,
+   "bytes": 7561
+  },
+  {
+   "id": "J4_3",
+   "scene": "mess_hall",
+   "joke": "J4",
+   "topic": "snoring / family",
+   "speaker": "grisha",
+   "speaker_ar": "غريشا",
+   "ru": "Устроился в ночную смену. Теперь станок храпит громче меня!",
+   "ar": "اشتغلت شفت ليلي... الحين المكينة تشخر أعلى مني!",
+   "audio": "vo_j4_3.m4a",
+   "duration": 4.5,
+   "start": 39.94,
+   "pause_after": 0.0,
+   "positional": true,
+   "laugh_after": {
+    "audio": "sfx_laugh_j4.m4a",
+    "duration": 6.09,
+    "offset": 0.15,
+    "start": 44.59
+   },
+   "lufs": -16.2,
+   "true_peak_dbtp": -1.9,
+   "bytes": 27946
+  },
+  {
+   "id": "J5_1",
+   "scene": "mess_hall",
+   "joke": "J5",
+   "topic": "the boss / salary",
+   "speaker": "petrovich",
+   "speaker_ar": "بتروفيتش",
+   "ru": "Мне на собеседовании сказали: у нас тут как семья.",
+   "ar": "يوم المقابلة قالوا لي: إحنا هنا مثل العيلة.",
+   "audio": "vo_j5_1.m4a",
+   "duration": 3.36,
+   "start": 49.68,
+   "pause_after": 0.35,
+   "positional": true,
+   "lufs": -16.0,
+   "true_peak_dbtp": -3.7,
+   "bytes": 21466
+  },
+  {
+   "id": "J5_2",
+   "scene": "mess_hall",
+   "joke": "J5",
+   "topic": "the boss / salary",
+   "speaker": "lyosha",
+   "speaker_ar": "ليوشا",
+   "ru": "Ну и как, правда?",
+   "ar": "وصدق؟",
+   "audio": "vo_j5_2.m4a",
+   "duration": 0.85,
+   "start": 53.39,
+   "pause_after": 0.3,
+   "positional": true,
+   "lufs": -16.9,
+   "true_peak_dbtp": -2.1,
+   "bytes": 6028
+  },
+  {
+   "id": "J5_3",
+   "scene": "mess_hall",
+   "joke": "J5",
+   "topic": "the boss / salary",
+   "speaker": "petrovich",
+   "speaker_ar": "بتروفيتش",
+   "ru": "Правда. Зарплату не платят, — с родных же денег не берут!",
+   "ar": "صدق... ما يعطونا رواتب، عيب تاخذ فلوس من أهلك!",
+   "audio": "vo_j5_3.m4a",
+   "duration": 4.02,
+   "start": 54.54,
+   "pause_after": 0.0,
+   "positional": true,
+   "laugh_after": {
+    "audio": "sfx_laugh_j5.m4a",
+    "duration": 9.09,
+    "offset": 0.15,
+    "start": 58.71
+   },
+   "lufs": -15.9,
+   "true_peak_dbtp": -3.0,
+   "bytes": 25090
+  },
+  {
+   "id": "AMB_BABBLE",
+   "scene": "mess_hall",
+   "speaker": "crowd",
+   "audio": "amb_messhall_babble_loop.m4a",
+   "duration": 40.0,
+   "loop": true,
+   "start": 62.2,
+   "fade_in": 4.0,
+   "volume_db": 0,
+   "note": "Starts under the last laugh (laugh_j5 fades over 3.5 s) and keeps looping quietly (~-34 LUFS, ≈18 dB under dialogue) until the alarms.",
+   "lufs": -33.8,
+   "true_peak_dbtp": -15.5,
+   "bytes": 488544
+  },
+  {
+   "id": "SH_GREET_1",
+   "scene": "shamil_greeting",
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "lang": "ar-cyr",
+   "ru": "Ракан! Ахлан, ахлан, хабиби! Васальта ахиран! Кейф хаалак, я ахи?",
+   "ru_meaning": "Ракан! Привет, привет, дорогой! Наконец-то приехал! Как дела, брат?",
+   "ar": "راكان! أهلن أهلن حبيبي! وصلتَ أخيراً! كيف هالك يا أخي؟",
+   "audio": "vo_sh_greet_1.m4a",
+   "duration": 6.96,
+   "start": 68.7,
+   "pause_after": 0.3,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "stand_up"
+    },
+    {
+     "t": 0.35,
+     "cue": "grin"
+    },
+    {
+     "t": 3.13,
+     "cue": "arms_open"
+    },
+    {
+     "t": 5.57,
+     "cue": "brow_raise"
+    }
+   ],
+   "positional": true,
+   "lufs": -15.9,
+   "true_peak_dbtp": 0.8,
+   "bytes": 43574
+  },
+  {
+   "id": "SH_GREET_2",
+   "scene": "shamil_greeting",
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "lang": "ar-cyr",
+   "ru": "Та-аль, та-аль! Ана мабсут... мабсут ктир!",
+   "ru_meaning": "Иди сюда, иди сюда! Я рад... очень рад!",
+   "ar": "تعال تعال! أنا مبسوط... مرّة مبسوط!",
+   "audio": "vo_sh_greet_2.m4a",
+   "duration": 3.18,
+   "start": 75.96,
+   "pause_after": 0.4,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "hug_start"
+    },
+    {
+     "t": 1.59,
+     "cue": "laugh"
+    },
+    {
+     "t": 3.02,
+     "cue": "hug_end"
+    }
+   ],
+   "positional": true,
+   "lufs": -16.0,
+   "true_peak_dbtp": -0.8,
+   "bytes": 19979
+  },
+  {
+   "id": "RK_GREET",
+   "speaker": "rakan",
+   "text_only": true,
+   "ar": "هلا ولله بشامل",
+   "hold": 2.6,
+   "note": "Shown during/after the hug. Rakan never speaks aloud.",
+   "scene": "shamil_greeting",
+   "start": 79.54,
+   "audio": null,
+   "duration": 2.6
+  },
+  {
+   "id": "RK_ASK_MYTH",
+   "speaker": "rakan",
+   "text_only": true,
+   "ru": "Шамиль, а что за история с этим роботом? Это правда?",
+   "ar": "شامل... وش سالفة الروبوت اللي يتكلمون عنه؟ صدق موجود؟",
+   "hold": 3.6,
+   "note": "Rakan asks in Russian (text only). Optional: show the Russian small above the yellow Arabic.",
+   "scene": "shamil_greeting",
+   "start": 82.44,
+   "audio": null,
+   "duration": 3.6
+  },
+  {
+   "id": "SH_MYTH_1",
+   "scene": "myth_speech",
+   "skippable": true,
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Ха! Робот? Садись ближе, брат. Слушай внимательно.",
+   "ar": "هه! الروبوت؟ قرّب يا أخوي... واسمع زين.",
+   "audio": "vo_sh_myth_1.m4a",
+   "duration": 5.48,
+   "start": 86.34,
+   "pause_after": 0.6,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "grin"
+    },
+    {
+     "t": 1.37,
+     "cue": "laugh_short"
+    },
+    {
+     "t": 2.74,
+     "cue": "lean_in"
+    }
+   ],
+   "positional": true,
+   "lufs": -15.9,
+   "true_peak_dbtp": -2.5,
+   "bytes": 34161
+  },
+  {
+   "id": "SH_MYTH_2",
+   "scene": "myth_speech",
+   "skippable": true,
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Говорят, двадцать лет назад здесь построили машину. Огромную! Три метра железа и кабелей!",
+   "ar": "يقولون قبل عشرين سنة سوّوا هنا آلة... ضخمة! ثلاثة أمتار حديد وكيابل!",
+   "audio": "vo_sh_myth_2.m4a",
+   "duration": 7.09,
+   "start": 92.42,
+   "pause_after": 0.5,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "brow_low"
+    },
+    {
+     "t": 3.19,
+     "cue": "brow_raise"
+    },
+    {
+     "t": 3.9,
+     "cue": "hands_wide"
+    },
+    {
+     "t": 5.32,
+     "cue": "shout"
+    }
+   ],
+   "positional": true,
+   "lufs": -15.9,
+   "true_peak_dbtp": -1.6,
+   "bytes": 44172
+  },
+  {
+   "id": "SH_MYTH_3",
+   "scene": "myth_speech",
+   "skippable": true,
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Её сделали, чтобы она работала день и ночь без отдыха. Но однажды ночью кто-то её взломал.",
+   "ar": "سوّوها تشتغل ليل ونهار بدون راحة... بس في ليلة، أحد اخترقها.",
+   "audio": "vo_sh_myth_3.m4a",
+   "duration": 6.54,
+   "start": 100.01,
+   "pause_after": 0.7,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "talk"
+    },
+    {
+     "t": 3.92,
+     "cue": "brow_low"
+    },
+    {
+     "t": 4.91,
+     "cue": "whisper"
+    }
+   ],
+   "positional": true,
+   "lufs": -16.0,
+   "true_peak_dbtp": -3.2,
+   "bytes": 40761
+  },
+  {
+   "id": "SH_MYTH_4",
+   "scene": "myth_speech",
+   "skippable": true,
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Она сломалась... но не остановилась. Один глаз погас, а второй горит красным. Она хромает, тащит руку... и ищет людей в тёмных цехах.",
+   "ar": "انكسرت... بس ما وقفت. عين طافية، والثانية تولّع أحمر. تعرج وتسحب يدها... وتدوّر الناس في العنابر المظلمة.",
+   "audio": "vo_sh_myth_4.m4a",
+   "duration": 9.5,
+   "start": 107.25,
+   "pause_after": 0.5,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "whisper"
+    },
+    {
+     "t": 2.85,
+     "cue": "brow_raise"
+    },
+    {
+     "t": 5.23,
+     "cue": "point_eye"
+    },
+    {
+     "t": 7.6,
+     "cue": "lean_in"
+    }
+   ],
+   "positional": true,
+   "lufs": -16.0,
+   "true_peak_dbtp": -2.4,
+   "bytes": 59319
+  },
+  {
+   "id": "SH_MYTH_5",
+   "scene": "myth_speech",
+   "skippable": true,
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "А когда она тебя находит... БАМ!.. И всё. Тишина.",
+   "ar": "ولما تلقاك... بااام!.. وخلاص. صمت.",
+   "audio": "vo_sh_myth_5.m4a",
+   "duration": 4.84,
+   "start": 117.25,
+   "pause_after": 0.9,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "lean_in"
+    },
+    {
+     "t": 2.18,
+     "cue": "shout"
+    },
+    {
+     "t": 2.27,
+     "cue": "slam_table"
+    },
+    {
+     "t": 3.87,
+     "cue": "brow_raise"
+    }
+   ],
+   "positional": true,
+   "lufs": -15.8,
+   "true_peak_dbtp": -2.8,
+   "bytes": 30168
+  },
+  {
+   "id": "SH_MYTH_6",
+   "scene": "myth_speech",
+   "skippable": true,
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Ха-ха-ха! Да это сказка для новеньких! Я тут пять лет работаю, и ни разу её не видел. Кушай суп, брат, а то остынет!",
+   "ar": "ههههه! هذي سالفة يخوّفون فيها الجدد! لي خمس سنين هنا وعمري ما شفتها. كُل شوربتك قبل تبرد!",
+   "audio": "vo_sh_myth_6.m4a",
+   "duration": 9.77,
+   "start": 122.99,
+   "pause_after": 0.0,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "laugh"
+    },
+    {
+     "t": 1.95,
+     "cue": "grin"
+    },
+    {
+     "t": 5.37,
+     "cue": "shrug"
+    },
+    {
+     "t": 8.3,
+     "cue": "pat_shoulder"
+    }
+   ],
+   "positional": true,
+   "lufs": -16.0,
+   "true_peak_dbtp": -2.6,
+   "bytes": 61291
+  },
+  {
+   "id": "CMD_MEGAPHONE",
+   "speaker": "commander",
+   "fx": "megaphone",
+   "ru": "Внимание! Всем рабочим! Срочно покинуть завод! Это приказ!",
+   "ar": "انتباه! على كل العمّال مغادرة المصنع فوراً! هذا أمر!",
+   "repeat": 3,
+   "gap_between_repeats": 2.5,
+   "note": "Play exactly 3 times at full alarm volume, then the mic goes silent and alarms drop.",
+   "scene": "alarms",
+   "speaker_ar": "القائد (مكبّر الصوت)",
+   "audio": "vo_cmd_megaphone.m4a",
+   "duration": 6.21,
+   "start": 2.0,
+   "starts": [
+    2.0,
+    10.71,
+    19.42
+   ],
+   "positional": false,
+   "lufs": -14.5,
+   "true_peak_dbtp": -2.4,
+   "bytes": 38938
+  },
+  {
+   "id": "SH_CAMS",
+   "scene": "alarms",
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Мне надо проверить камеры охраны! Ракан, за мной!",
+   "ar": "لازم أشيك على كاميرات المراقبة! راكان، تعال وراي!",
+   "audio": "vo_sh_cams.m4a",
+   "duration": 3.97,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "flashlight_up"
+    },
+    {
+     "t": 1.19,
+     "cue": "shout"
+    },
+    {
+     "t": 3.18,
+     "cue": "wave_follow"
+    }
+   ],
+   "positional": true,
+   "start": 28.63,
+   "lufs": -16.1,
+   "true_peak_dbtp": -3.6,
+   "bytes": 25229
+  },
+  {
+   "id": "SH_MON_ANGRY",
+   "scene": "monitors",
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Что?! Они там без меня бьются?!",
+   "ar": "وشو؟! يقاتلونه بدوني؟!",
+   "audio": "vo_sh_mon_angry.m4a",
+   "duration": 2.78,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "brow_low"
+    },
+    {
+     "t": 1.11,
+     "cue": "shout"
+    },
+    {
+     "t": 1.95,
+     "cue": "fist_desk"
+    }
+   ],
+   "positional": true,
+   "start": 1.0,
+   "lufs": -16.0,
+   "true_peak_dbtp": -3.5,
+   "bytes": 17806
+  },
+  {
+   "id": "SH_MON_SHOTGUN",
+   "scene": "monitors",
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Этот глупый взломанный гуманоид ещё не готов ко мне! Ха-ха-ха!",
+   "ar": "هالهيومنويد المهكّر الغبي مو مستعد لي! ههههههه!",
+   "audio": "vo_sh_mon_shotgun.m4a",
+   "duration": 4.85,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "grab_shotgun"
+    },
+    {
+     "t": 1.45,
+     "cue": "grin"
+    },
+    {
+     "t": 3.64,
+     "cue": "laugh_big"
+    },
+    {
+     "t": 3.88,
+     "cue": "pump_shotgun"
+    }
+   ],
+   "positional": true,
+   "start": 4.18,
+   "lufs": -16.0,
+   "true_peak_dbtp": -3.0,
+   "bytes": 30614
+  },
+  {
+   "id": "SH_MON_FAREWELL",
+   "scene": "monitors",
+   "speaker": "shamil",
+   "speaker_ar": "شامل",
+   "ru": "Брат! Не переживай за нас. Смотри в камеры. Если сломается труба, иди и почини её. Наша ночная смена кончается в шесть утра. А если эта штука придёт к тебе... бери пистолет. Он на столе.",
+   "ar": "يا خوي! لا تشيل همّنا. خلك على الكاميرات، وإذا انكسرت ماسورة روح صلّحها. دوامنا الليلي يخلص ست الصبح... وإذا جاك هالشي، المسدس على الطاولة.",
+   "audio": "vo_sh_mon_farewell.m4a",
+   "duration": 16.79,
+   "cues": [
+    {
+     "t": 0.0,
+     "cue": "hand_on_shoulder"
+    },
+    {
+     "t": 5.04,
+     "cue": "point_monitors"
+    },
+    {
+     "t": 9.23,
+     "cue": "point_pipe"
+    },
+    {
+     "t": 14.27,
+     "cue": "point_table"
+    },
+    {
+     "t": 16.45,
+     "cue": "leave"
+    }
+   ],
+   "positional": true,
+   "start": 9.83,
+   "lufs": -16.0,
+   "true_peak_dbtp": -2.4,
+   "bytes": 103141
+  },
+  {
+   "id": "LOST_0330",
+   "speaker": "lost_worker",
+   "fx": "distant_cry",
+   "ru": "Помогите!.. Кто-нибудь!.. Пожалуйста... помогите... Я не могу найти выход...",
+   "ar": "(صوت بعيد) ساعدوني!... أحد يسمعني؟!... تكفون... ما ألقى الطريق...",
+   "subtitle_optional": true,
+   "time": "03:30",
+   "note": "Audio only per spec; play from a far, random direction, fades out. Subtitle optional (grey/italic if shown).",
+   "scene": "night_0330",
+   "speaker_ar": "عامل بعيد",
+   "audio": "vo_lost_0330.m4a",
+   "duration": 7.64,
+   "start": 0.0,
+   "positional": true,
+   "lufs": -24.0,
+   "true_peak_dbtp": -7.1,
+   "bytes": 44618
+  },
+  {
+   "id": "CMD_PHONE_0500",
+   "speaker": "commander",
+   "fx": "phone",
+   "ru": "Алло! Ракан! Ты меня слышишь?! Завод рушится! Уходи немедленно, ты остался последний! Беги к большой двери!",
+   "ar": "ألو! راكان! تسمعني؟! المصنع يطيح! اطلع الحين، أنت آخر واحد باقي! اركض للباب الكبير!",
+   "time": "05:00",
+   "note": "Phone in left hand, flashing screen with commander profile. Rushed.",
+   "scene": "night_0500",
+   "speaker_ar": "القائد",
+   "audio": "vo_cmd_phone_0500.m4a",
+   "duration": 9.82,
+   "start": 0.0,
+   "positional": false,
+   "lufs": -15.8,
+   "true_peak_dbtp": -0.6,
+   "bytes": 70673
+  },
+  {
+   "id": "TXT_INTRO_NOTE",
+   "scene": "intro_note",
+   "ar": "انت راكان ذهبت للعمل في مصنع روسي مخفي عن الخريطة تم تحذيرك من ظهور ربوت هيومينويد ارهابي نشط في هذه المنطقة لكن صديقك المسلم الروسي \"شامل\" قال انه لم يرى ذلك باعيونه و صدقته و رحت تسافر لتعمل إلى جنبه!",
+   "hold": null,
+   "note": "Paper note covering ~85% of the screen; tap anywhere to dismiss. Not a subtitle.",
+   "speaker": "text",
+   "text_only": true,
+   "audio": null,
+   "duration": null,
+   "start": 0.0
+  },
+  {
+   "id": "TXT_UGH_IMMUNE",
+   "scene": "night_0400",
+   "ar": "اف! ما يسوي شي!",
+   "hold": 2.5,
+   "note": "After 4 AM: roar + distant explosion, robot becomes immune to the pistol.",
+   "speaker": "text",
+   "text_only": true,
+   "audio": null,
+   "duration": 2.5,
+   "start": 0.0
+  },
+  {
+   "id": "TXT_ENDING",
+   "scene": "escape",
+   "ar": "مبرووك! هربت مني. . . مير تران اشوفك هههههههههه!",
+   "hold": 5.0,
+   "note": "Final text after the sad piano starts in the snowy forest with Shamil's car.",
+   "speaker": "text",
+   "text_only": true,
+   "audio": null,
+   "duration": 5.0,
+   "start": 0.0
+  }
+ ]
+}
