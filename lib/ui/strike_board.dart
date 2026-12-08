@@ -50,16 +50,22 @@ class _StrikeLeaderboardState extends State<StrikeLeaderboard> {
             padding: const EdgeInsets.fromLTRB(8, 6, 6, 2),
             child: SizedBox(
               width: double.infinity,
+              // RTL: the two entry icons stay on the right and the count only gets the width left over,
+              // so even a 7–8 digit number ellipsizes instead of drawing over the horror icon.
+              // The invisible copy of the count keeps the header exactly as tall as before (icon side = header height).
               child: Stack(
-                alignment: Alignment.center,
                 children: [
-                  Column(
-                    children: [
-                      const Text('عدد المستخدمين', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, shadows: _glow)),
-                      Text('$_count', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, shadows: _glow)),
-                    ],
+                  const Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: _CountText(count: 0)),
+                  Positioned.fill(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _BoredMark(),
+                        const SizedBox(width: 4),
+                        Expanded(child: _CountText(count: _count)),
+                      ],
+                    ),
                   ),
-                  const Positioned(top: 0, right: 0, bottom: 0, child: _BoredMark()),
                 ],
               ),
             ),
@@ -161,6 +167,23 @@ Future<void> _pickEmoji(BuildContext context) async {
   await StrikeStore.setEmoji(chosen);
 }
 
+class _CountText extends StatelessWidget {
+  const _CountText({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Text('عدد المستخدمين', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, shadows: _glow)),
+        Text('$count', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, shadows: _glow)),
+      ],
+    );
+  }
+}
+
 /// Gray empty app tile with طفشان؟ running down its left side, same turn as the bank hub.
 class _BoredMark extends StatelessWidget {
   const _BoredMark();
@@ -174,6 +197,10 @@ class _BoredMark extends StatelessWidget {
         _EmptyAppIcon(),
         SizedBox(width: 1),
         _VerticalBored(),
+        SizedBox(width: 6),
+        _HorrorAppIcon(),
+        SizedBox(width: 1),
+        _VerticalHorror(),
       ],
     );
   }
@@ -215,6 +242,50 @@ class _VerticalBored extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Text(
           'طفشان؟',
+          style: TextStyle(color: Color(0xFFFF2A2A), fontSize: 16, fontWeight: FontWeight.w800, height: 1),
+        ),
+      ),
+    );
+  }
+}
+
+/// ليالي الرصاص | نوتشى سفينتسا — opens the offline horror game.
+class _HorrorAppIcon extends StatelessWidget {
+  const _HorrorAppIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = constraints.maxHeight;
+        return GestureDetector(
+          key: const Key('horror-entry'),
+          onTap: () => Navigator.pushNamed(context, AppRoutes.horror),
+          child: SizedBox(
+            width: side,
+            height: side,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(side * 0.22),
+              child: Image.asset('assets/horror/horror_icon_256.png', fit: BoxFit.cover),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _VerticalHorror extends StatelessWidget {
+  const _VerticalHorror();
+
+  @override
+  Widget build(BuildContext context) {
+    return const RotatedBox(
+      quarterTurns: 3,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          'رعب؟',
           style: TextStyle(color: Color(0xFFFF2A2A), fontSize: 16, fontWeight: FontWeight.w800, height: 1),
         ),
       ),

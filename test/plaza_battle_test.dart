@@ -102,6 +102,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('arena-entry')), findsOneWidget);
+    expect(find.byKey(const Key('horror-entry')), findsOneWidget);
     await tester.tap(find.byKey(const Key('arena-entry')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

@@ -1,0 +1,140 @@
+{
+"petrovich": {
+"fur": "#d8d2c8",
+"hair": "#bdb6ad",
+"grey": 0.0,
+"furHat": "#4a3d34",
+"cloth": "#20242a",
+"beard": null,
+"moustache": "walrus",
+"hat": "kepka",
+"stubble": 0.35,
+"lm": {
+"mouth": [
+0.0,
+1.487,
+0.139
+],
+"chinY": 1.44,
+"topY": 1.667,
+"earLoY": 1.51,
+"earHiY": 1.569,
+"earZ": 0.044
+}
+},
+"grisha": {
+"fur": "#3a2c22",
+"hair": "#4a3626",
+"grey": 0.0,
+"furHat": "#4a3d34",
+"cloth": "#2a2622",
+"beard": "stubble",
+"moustache": null,
+"hat": "beanie",
+"stubble": 0.85,
+"lm": {
+"mouth": [
+0.0,
+1.606,
+0.152
+],
+"chinY": 1.552,
+"topY": 1.794,
+"earLoY": 1.63,
+"earHiY": 1.685,
+"earZ": 0.051
+}
+},
+"misha": {
+"fur": "#2a1f18",
+"hair": "#2c2119",
+"grey": 0.0,
+"furHat": "#4a3d34",
+"cloth": "#1d2321",
+"beard": "short",
+"moustache": null,
+"hat": null,
+"stubble": 0.9,
+"lm": {
+"mouth": [
+0.0,
+1.676,
+0.156
+],
+"chinY": 1.626,
+"topY": 1.858,
+"earLoY": 1.701,
+"earHiY": 1.758,
+"earZ": 0.051
+}
+},
+"sanych": {
+"fur": "#5c5048",
+"hair": "#6b625a",
+"grey": 0.0,
+"furHat": "#4a3d34",
+"cloth": "#262a30",
+"beard": null,
+"moustache": "chevron",
+"hat": null,
+"stubble": 0.5,
+"lm": {
+"mouth": [
+0.0,
+1.54,
+0.144
+],
+"chinY": 1.492,
+"topY": 1.738,
+"earLoY": 1.565,
+"earHiY": 1.619,
+"earZ": 0.046
+}
+},
+"lyosha": {
+"fur": "#8a6a48",
+"hair": "#8b6a46",
+"grey": 0.0,
+"furHat": "#4a3d34",
+"cloth": "#2c2f33",
+"beard": null,
+"moustache": null,
+"hat": "beanie",
+"stubble": 0.3,
+"lm": {
+"mouth": [
+0.0,
+1.448,
+0.147
+],
+"chinY": 1.404,
+"topY": 1.62,
+"earLoY": 1.47,
+"earHiY": 1.522,
+"earZ": 0.052
+}
+},
+"shamil": {
+"fur": "#2b211b",
+"hair": "#2f2520",
+"grey": 0.28,
+"furHat": "#4a3d34",
+"cloth": "#1f2226",
+"beard": "full",
+"moustache": "full",
+"hat": "ushanka",
+"stubble": 0.9,
+"lm": {
+"mouth": [
+0.0,
+1.749,
+0.157
+],
+"chinY": 1.7,
+"topY": 1.941,
+"earLoY": 1.776,
+"earHiY": 1.835,
+"earZ": 0.05
+}
+}
+}

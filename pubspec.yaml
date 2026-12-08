@@ -47,6 +47,8 @@ dependencies:
   flutter_soloud: ^5.5.0
   home_widget: ^0.10.0
   flutter_svg: ^2.5.1
+  flutter_inappwebview: ^6.1.5
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:
@@ -76,6 +78,21 @@ flutter:
     - assets/arena/match3d/
     - assets/arena/sfx/
     - assets/arena/banners/
+    # ليالي الرصاص | نوتشى سفينتسا (offline horror game, served by InAppLocalhostServer). Asset dirs are not recursive.
+    - assets/horror/
+    - assets/horror/fonts/
+    - assets/horror/js/
+    - assets/horror/js/actors/
+    - assets/horror/js/core/
+    - assets/horror/js/fx/
+    - assets/horror/js/night/
+    - assets/horror/js/story/
+    - assets/horror/js/vendor/
+    - assets/horror/js/world/
+    - assets/horror/models/
+    - assets/horror/models/humans/
+    - assets/horror/tex/
+    - assets/horror/voice/
   fonts:
     - family: NotoNaskhArabic
       fonts:
