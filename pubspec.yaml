@@ -44,7 +44,7 @@ dependencies:
   timezone: ^0.11.2
   workmanager: ^0.10.10
   image_picker: ^1.2.4
-  flutter_soloud: ^5.5.0
+  flutter_soloud: ^5.5.2
   home_widget: ^0.10.0
   flutter_svg: ^2.5.1
   flutter_inappwebview: ^6.1.5
